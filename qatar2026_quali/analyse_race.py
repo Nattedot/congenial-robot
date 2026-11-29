@@ -101,12 +101,13 @@ def neutral_ranges(rc: list[dict]) -> list[tuple[str, int, int]]:
     for r in ev:
         m = str(r.get("message", "")).upper()
         lap = int(r["lap_number"])
-        if "VIRTUAL SAFETY CAR DEPLOYED" in m:
+        # OpenF1 schrijft "VSC DEPLOYED" / "VSC ENDING"; oudere races "VIRTUAL SAFETY CAR DEPLOYED"
+        if "VSC DEPLOYED" in m or "VIRTUAL SAFETY CAR DEPLOYED" in m:
             open_vsc = lap
-        elif "VIRTUAL SAFETY CAR ENDING" in m and open_vsc is not None:
+        elif ("VSC ENDING" in m or "VIRTUAL SAFETY CAR ENDING" in m) and open_vsc is not None:
             out.append(("VSC", open_vsc, lap))
             open_vsc = None
-        elif "SAFETY CAR DEPLOYED" in m and "VIRTUAL" not in m:
+        elif "SAFETY CAR DEPLOYED" in m and "VIRTUAL" not in m and "VSC" not in m:
             open_sc = lap
         elif "SAFETY CAR IN THIS LAP" in m and open_sc is not None:
             out.append(("SC", open_sc, lap))
