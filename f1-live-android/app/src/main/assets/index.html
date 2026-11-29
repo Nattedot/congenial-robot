@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>F1 Live Analyse</title>
+<style>
+:root{
+  --bg:#0b0d12; --card:#141821; --line:#262c3a; --text:#e8ecf4; --mut:#8b94a8;
+  --A:#4c6fff; --B:#ff8700; --ok:#3ddc6b; --warn:#ffd23f; --bad:#ff4d4d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:0 12px 28px}
+header{display:flex;align-items:center;gap:10px;padding:12px 0 8px;position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:17px;margin:0;flex:1}
+h2{font-size:14px;margin:0 0 8px;letter-spacing:.02em}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.chip.live{color:#fff;background:#c62828;border-color:#c62828}
+.chip.soon{color:var(--warn);border-color:var(--warn)}
+.chip.done{color:var(--ok);border-color:var(--ok)}
+button{font:inherit;color:var(--text);background:#1d2331;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button:active{background:#262e42}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;max-width:960px;margin-left:auto;margin-right:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>label{flex:1 1 140px;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+select,input{font:inherit;color:var(--text);background:#0f121a;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+select.A{border-left:4px solid var(--A)} select.B{border-left:4px solid var(--B)}
+.err{background:#3a1416;border:1px solid #7a2328;color:#ffb4b8;border-radius:10px;padding:10px;margin:10px auto;max-width:960px}
+.info{background:#14202e;border:1px solid #24405e;color:#b9d6f5;border-radius:10px;padding:10px;margin:10px auto;max-width:960px}
+.hide{display:none}
+.drivers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drv{border-radius:10px;border:1px solid var(--line);padding:10px;background:#0f121a}
+.drv.A{border-top:3px solid var(--A)} .drv.B{border-top:3px solid var(--B)}
+.drv .acr{font-size:20px;font-weight:700}
+.drv.A .acr{color:var(--A)} .drv.B .acr{color:var(--B)}
+.kv{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-top:3px}
+.kv span:first-child{color:var(--mut);white-space:nowrap}
+.kv span:last-child{text-align:right}
+.gapline{margin-top:10px;font-size:13px;color:var(--mut)}
+.gapline b{color:var(--text)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin:4px 0 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid transparent}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:2px}
+.pick{min-height:20px;font-size:12px;color:var(--text);margin-top:6px;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--mut);margin:6px 0 0}
+svg{display:block;width:100%;touch-action:pan-y}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{color:var(--mut);font-weight:500}
+.cmp{display:inline-block;min-width:18px;text-align:center;border-radius:4px;padding:0 4px;font-weight:700;color:#111}
+.rc{font-size:12.5px;border-bottom:1px solid var(--line);padding:5px 0}
+.rc time{color:var(--mut);margin-right:6px}
+details summary{cursor:pointer;color:var(--mut);font-size:13px}
+.footer{font-size:11.5px;color:var(--mut);max-width:960px;margin:14px auto 0}
+.pos{color:var(--bad)} .neg{color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <h1>F1 Live Analyse</h1>
+  <span id="status" class="chip">—</span>
+  <button id="btnRefresh" type="button">Ververs</button>
+</header>
+
+<div id="err" class="err hide" role="alert"></div>
+<div id="infoBox" class="info hide"></div>
+
+<section class="card">
+  <div class="row">
+    <label>Jaar <select id="selYear"></select></label>
+    <label style="flex:2 1 220px">Sessie <select id="selSession"></select></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label>Coureur A <select id="selA" class="A"></select></label>
+    <label>Coureur B <select id="selB" class="B"></select></label>
+  </div>
+  <details style="margin-top:10px">
+    <summary>Instellingen</summary>
+    <div class="row" style="margin-top:8px">
+      <label>Brandstofcorrectie (s per ronde)
+        <input id="inFuel" type="number" step="0.005" min="0" max="0.2">
+      </label>
+      <label>OpenF1 API-token (optioneel)
+        <input id="inToken" type="password" autocomplete="off" placeholder="alleen nodig als OpenF1 toegang weigert">
+      </label>
+    </div>
+    <p class="note">Brandstofcorrectie is een <b>aanname</b> (standaard 0,035 s/ronde): auto's worden per ronde lichter en dus sneller. Zonder correctie lijkt de degradatie kleiner dan hij is. Het token wordt alleen lokaal op dit toestel bewaard.</p>
+    <button id="btnSave" type="button" style="margin-top:6px">Opslaan en verversen</button>
+  </details>
+</section>
+
+<section class="card" id="cSummary"><h2>Overzicht</h2><div id="summary"></div></section>
+
+<section class="card">
+  <h2>Rondetijden (schone ronden)</h2>
+  <div id="chLaps"></div>
+  <div class="legend" id="lgLaps"></div>
+  <div class="pick" id="pkLaps">Tik of sleep over de grafiek voor details per ronde.</div>
+  <p class="note" id="ntLaps"></p>
+</section>
+
+<section class="card">
+  <h2>Gap A t.o.v. B</h2>
+  <div id="chGap"></div>
+  <div class="pick" id="pkGap"></div>
+  <p class="note">Boven de lijn = A ligt achter B. Gemeten op het moment dat een auto aan een ronde begint (start/finish), dus pitstops en safety car zitten er gewoon in.</p>
+</section>
+
+<section class="card">
+  <h2>Strategie</h2>
+  <div id="chStrat"></div>
+  <div class="legend" id="lgCmp"></div>
+  <div class="tw" style="margin-top:8px"><table id="tbPit"></table></div>
+</section>
+
+<section class="card">
+  <h2>Stints en bandendegradatie</h2>
+  <div class="tw"><table id="tbStint"></table></div>
+  <h2 style="margin-top:14px">Per compound (gewogen over stints)</h2>
+  <div class="tw"><table id="tbCmp"></table></div>
+  <p class="note">Degradatie = helling van rondetijd per ronde binnen een stint (positief = trager). Alleen schone ronden: geen in-/uitronde, geen eerste ronde en ≤106% van de P25-rondetijd van die coureur (filtert safety car/VSC). Stints met minder dan 5 schone ronden worden niet berekend.</p>
+  <p class="note"><b>Let op:</b> baan-evolutie (de baan wordt sneller), verkeer, motormodi en de brandstofaanname zitten in deze cijfers. Een <i>negatieve</i> helling betekent dat de ronden sneller werden, vaak door baan-evolutie of vrije lucht na een stop, niet dat de band geen slijtage heeft. Gebruik de absolute waarde dus niet als bandenslijtage; vergelijk coureurs en compounds onderling in dezelfde race.</p>
+</section>
+
+<section class="card">
+  <h2>Race control (safety car, rode vlag, straffen)</h2>
+  <div id="rc"></div>
+</section>
+
+<p class="footer">Data: <a style="color:#8fb0ff" href="https://openf1.org">OpenF1</a> (api.openf1.org). Niet geaffilieerd met Formula 1. Tijden en banden kunnen tijdens een sessie nog gecorrigeerd worden.</p>
+
+<script>
+'use strict';
+/* ====================== basis ====================== */
+const OF1 = 'https://api.openf1.org/v1';
+const COL = { A: '#4c6fff', B: '#ff8700' };
+const CMP = { SOFT: '#ff4040', MEDIUM: '#ffd23f', HARD: '#f1f1f1', INTERMEDIATE: '#3ddc6b', WET: '#3b8bff', UNKNOWN: '#7d8596' };
+const CMP_LETTER = { SOFT: 'S', MEDIUM: 'M', HARD: 'H', INTERMEDIATE: 'I', WET: 'W', UNKNOWN: '?' };
+const REFRESH_MS = 30000;
+const MIN_CLEAN = 5;
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage kan geblokkeerd zijn */ }
+  }
+};
+
+const S = {
+  year: null, sessions: [], session: null,
+  drivers: [], byNum: {}, A: null, B: null,
+  laps: {}, stints: [], pits: [], rc: [], result: [],
+  fuel: Number(store.get('fuel', 0.035)),
+  token: String(store.get('token', '')),
+  timer: null, lastUpdate: null, loading: false, gen: 0
+};
+
+class AuthError extends Error {}
+
+/* ====================== API ====================== */
+let chain = Promise.resolve();
+function limited(fn) {            // max ~3 requests/s, in volgorde
+  const p = chain.then(fn);
+  chain = p.catch(() => {}).then(() => sleep(350));
+  return p;
+}
+
+async function api(endpoint, params) {
+  const q = (params || []).join('&');
+  const url = OF1 + '/' + endpoint + (q ? '?' + q : '');
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const headers = {};
+    if (S.token) headers.Authorization = 'Bearer ' + S.token;   // alleen dan preflight
+    let r;
+    try {
+      r = await fetch(url, { headers });
+    } catch (e) {
+      throw new Error('Netwerkfout naar api.openf1.org (' + endpoint + '): ' + e.message);
+    }
+    if (r.status === 404) return [];                 // OpenF1: 404 = geen resultaten
+    if (r.status === 429) { await sleep(1500 * (attempt + 1)); continue; }
+    if (r.status === 401 || r.status === 403) {
+      throw new AuthError('OpenF1 weigerde toegang (HTTP ' + r.status + ') voor ' + endpoint);
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' van api.openf1.org (' + endpoint + ')');
+    return r.json();
+  }
+  throw new Error('OpenF1 rate limit (HTTP 429) bleef optreden; probeer het zo opnieuw.');
+}
+const lim = (ep, p) => limited(() => api(ep, p));
+
+/* ====================== opmaak ====================== */
+function fmtLap(s) {
+  if (s == null || !isFinite(s)) return '—';
+  const m = Math.floor(s / 60), r = s - m * 60;
+  return m + ':' + r.toFixed(3).padStart(6, '0');
+}
+function fmtSigned(s, d = 3) { if (s == null || !isFinite(s)) return '—'; return (s > 0 ? '+' : s < 0 ? '−' : '') + Math.abs(s).toFixed(d); }
+function fmtTime(d) { return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); }
+function el(tag, props, text) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) { if (k === 'class') e.className = props[k]; else e.setAttribute(k, props[k]); }
+  if (text != null) e.textContent = text;
+  return e;
+}
+function svgEl(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function cmpBadge(c) {
+  const k = (c || 'UNKNOWN').toUpperCase();
+  const b = el('span', { class: 'cmp' }, CMP_LETTER[k] || '?');
+  b.style.background = CMP[k] || CMP.UNKNOWN;
+  b.title = k;
+  return b;
+}
+function showErr(msg) { const e = $('err'); if (msg) { e.textContent = msg; e.classList.remove('hide'); } else e.classList.add('hide'); }
+function showInfo(msg) { const e = $('infoBox'); if (msg) { e.textContent = msg; e.classList.remove('hide'); } else e.classList.add('hide'); }
+function driverLabel(n) { const d = S.byNum[n]; return d ? d.name_acronym : '#' + n; }
+
+/* ====================== statistiek ====================== */
+function fit(pts) {     // lineaire regressie, geeft helling
+  const n = pts.length; if (n < 2) return null;
+  const x0 = pts[0].x; let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (const p of pts) { const x = p.x - x0; sx += x; sy += p.y; sxx += x * x; sxy += x * p.y; }
+  const d = n * sxx - sx * sx; if (d === 0) return null;
+  return (n * sxy - sx * sy) / d;
+}
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+
+function analyse(num) {
+  const m = S.laps[num];
+  const laps = m ? [...m.values()].sort((a, b) => a.lap_number - b.lap_number) : [];
+  const pitLaps = new Set(S.pits.filter(p => p.driver_number === num).map(p => p.lap_number));
+  const outLaps = new Set(laps.filter(l => l.is_pit_out_lap).map(l => l.lap_number));
+  const base = l => l.lap_duration != null && l.lap_number > 1 && !l.is_pit_out_lap &&
+    !outLaps.has(l.lap_number + 1) && !pitLaps.has(l.lap_number);
+  const valid = laps.filter(base).map(l => l.lap_duration).sort((a, b) => a - b);
+  const p25 = valid.length ? valid[Math.floor((valid.length - 1) * 0.25)] : null;
+  const thr = p25 != null ? p25 * 1.06 : null;
+  const isClean = l => thr != null && base(l) && l.lap_duration <= thr;
+  const clean = laps.filter(isClean);
+  const maxLap = laps.length ? laps[laps.length - 1].lap_number : 0;
+  const stintsRaw = S.stints.filter(s => s.driver_number === num).sort((a, b) => a.stint_number - b.stint_number);
+  const k = S.fuel || 0;
+  const stints = stintsRaw.map(s => {
+    const end = s.lap_end != null ? s.lap_end : maxLap;
+    const inS = clean.filter(l => l.lap_number >= s.lap_start && l.lap_number <= end);
+    const raw = inS.map(l => ({ x: l.lap_number, y: l.lap_duration }));
+    const cor = inS.map(l => ({ x: l.lap_number, y: l.lap_duration + k * (l.lap_number - 1) }));
+    const ok = inS.length >= MIN_CLEAN;
+    return {
+      n: s.stint_number, compound: (s.compound || 'UNKNOWN').toUpperCase(), start: s.lap_start, end,
+      ageStart: s.tyre_age_at_start || 0, open: s.lap_end == null, clean: inS.length,
+      avg: inS.length ? mean(inS.map(l => l.lap_duration)) : null,
+      slopeRaw: ok ? fit(raw) : null, slopeCor: ok ? fit(cor) : null
+    };
+  });
+  const pits = S.pits.filter(p => p.driver_number === num).sort((a, b) => a.lap_number - b.lap_number);
+  const best = laps.filter(l => l.lap_duration != null).reduce((b, l) => (b == null || l.lap_duration < b.lap_duration ? l : b), null);
+  return { num, laps, clean, thr, p25, maxLap, stints, pits, best, isClean };
+}
+
+/* ====================== grafieken ====================== */
+function niceTicks(min, max, n) {
+  const span = (max - min) || 1, step0 = span / (n || 5);
+  const mag = Math.pow(10, Math.floor(Math.log10(step0))), norm = step0 / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+  const out = []; for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(8));
+  return out;
+}
+
+/* series: [{color, segs:[[{x,y,stroke}]], dots}], vlines:[{x,color}] */
+function drawChart(host, o) {
+  host.textContent = '';
+  const W = Math.max(280, host.clientWidth || 340), H = o.height || 230;
+  const m = { l: o.left || 50, r: 10, t: 10, b: 24 };
+  const [x0, x1] = o.xDomain, [y0, y1] = o.yDomain;
+  const sx = x => m.l + (x - x0) / ((x1 - x0) || 1) * (W - m.l - m.r);
+  const sy = y => H - m.b - (y - y0) / ((y1 - y0) || 1) * (H - m.t - m.b);
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img' });
+  for (const t of niceTicks(y0, y1, 5)) {
+    svg.appendChild(svgEl('line', { x1: m.l, x2: W - m.r, y1: sy(t), y2: sy(t), stroke: '#262c3a', 'stroke-width': 1 }));
+    svg.appendChild(svgEl('text', { x: m.l - 6, y: sy(t) + 4, fill: '#8b94a8', 'font-size': 11, 'text-anchor': 'end' }, o.yFmt(t)));
+  }
+  for (const t of niceTicks(x0, x1, 6)) {
+    svg.appendChild(svgEl('text', { x: sx(t), y: H - 6, fill: '#8b94a8', 'font-size': 11, 'text-anchor': 'middle' }, String(Math.round(t))));
+  }
+  if (o.zero && y0 < 0 && y1 > 0) svg.appendChild(svgEl('line', { x1: m.l, x2: W - m.r, y1: sy(0), y2: sy(0), stroke: '#8b94a8', 'stroke-width': 1.2 }));
+  for (const v of (o.vlines || [])) {
+    svg.appendChild(svgEl('line', { x1: sx(v.x), x2: sx(v.x), y1: m.t, y2: H - m.b, stroke: v.color, 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: .55 }));
+  }
+  for (const s of o.series) {
+    for (const seg of s.segs) {
+      if (seg.length > 1) {
+        svg.appendChild(svgEl('polyline', {
+          points: seg.map(p => sx(p.x).toFixed(1) + ',' + sy(p.y).toFixed(1)).join(' '),
+          fill: 'none', stroke: s.color, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+        }));
+      }
+      if (s.dots) for (const p of seg) {
+        svg.appendChild(svgEl('circle', { cx: sx(p.x), cy: sy(p.y), r: 2.8, fill: s.color, stroke: p.stroke || s.color, 'stroke-width': 1.4 }));
+      }
+    }
+  }
+  const cross = svgEl('line', { x1: 0, x2: 0, y1: m.t, y2: H - m.b, stroke: '#e8ecf4', 'stroke-width': 1, opacity: 0 });
+  svg.appendChild(cross);
+  const pick = ev => {
+    const r = svg.getBoundingClientRect();
+    const px = (ev.clientX - r.left) * (W / r.width);
+    const x = Math.round(x0 + (px - m.l) / ((W - m.l - m.r) || 1) * (x1 - x0));
+    if (x < x0 || x > x1) return;
+    cross.setAttribute('x1', sx(x)); cross.setAttribute('x2', sx(x)); cross.setAttribute('opacity', .7);
+    if (o.onPick) o.onPick(x);
+  };
+  svg.addEventListener('pointerdown', pick);
+  svg.addEventListener('pointermove', ev => { if (ev.buttons || ev.pointerType === 'mouse') pick(ev); });
+  host.appendChild(svg);
+}
+
+function segmentsOf(points) {   // breek de lijn bij ontbrekende rondes
+  const segs = []; let cur = [];
+  for (const p of points) {
+    if (cur.length && p.x - cur[cur.length - 1].x > 1) { segs.push(cur); cur = []; }
+    cur.push(p);
+  }
+  if (cur.length) segs.push(cur);
+  return segs;
+}
+
+/* ====================== weergave ====================== */
+function stateOfSession() {
+  const s = S.session; if (!s) return { label: '—', cls: '', live: false, soon: false };
+  const now = Date.now(), st = Date.parse(s.date_start), en = Date.parse(s.date_end);
+  if (now < st - 5 * 60e3) return { label: 'Start ' + new Date(st).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' }), cls: 'soon', live: false, soon: now > st - 3 * 3600e3 };
+  if (now <= en + 30 * 60e3) return { label: 'LIVE', cls: 'live', live: true, soon: true };
+  return { label: 'Afgelopen', cls: 'done', live: false, soon: false };
+}
+
+function renderAll() {
+  const st = stateOfSession();
+  const chip = $('status'); chip.textContent = st.label; chip.className = 'chip ' + st.cls;
+  const a = S.A != null ? analyse(S.A) : null, b = S.B != null ? analyse(S.B) : null;
+  if (!a || !b) return;
+  const hasLaps = a.laps.length + b.laps.length > 0;
+  if (!hasLaps) {
+    showInfo('Nog geen rondedata voor deze sessie. Bij een sessie die nog niet is begonnen is dat normaal. Tijdens een lopende sessie kan OpenF1 live-data achter een account zetten (niet geverifieerd); dan verschijnt hier een melding en kun je een token invullen bij Instellingen.');
+  } else showInfo(null);
+  renderSummary(a, b);
+  renderLaps(a, b);
+  renderGap(a, b);
+  renderStrategy(a, b);
+  renderStints(a, b);
+  renderRC();
+}
+
+function gapSeries(a, b) {
+  const ma = S.laps[a.num], mb = S.laps[b.num]; const out = [];
+  if (!ma || !mb) return out;
+  for (const [n, la] of ma) {
+    if (n < 2) continue;
+    const lb = mb.get(n); if (!lb || !la.date_start || !lb.date_start) continue;
+    out.push({ x: n, y: (Date.parse(la.date_start) - Date.parse(lb.date_start)) / 1000 });
+  }
+  return out.sort((p, q) => p.x - q.x);
+}
+
+function renderSummary(a, b) {
+  const host = $('summary'); host.textContent = '';
+  const grid = el('div', { class: 'drivers' });
+  const gaps = gapSeries(a, b);
+  for (const [role, d] of [['A', a], ['B', b]]) {
+    const meta = S.byNum[d.num] || {};
+    const res = S.result.find(r => r.driver_number === d.num);
+    const box = el('div', { class: 'drv ' + role });
+    box.appendChild(el('div', { class: 'acr' }, meta.name_acronym || '#' + d.num));
+    box.appendChild(el('div', { class: 'note' }, meta.team_name || ''));
+    const kv = (k, v) => { const r = el('div', { class: 'kv' }); r.appendChild(el('span', null, k)); r.appendChild(el('span', null, v)); box.appendChild(r); };
+    kv('Eindpositie', res && res.position != null ? 'P' + res.position + (res.dnf ? ' (DNF)' : '') : '—');
+    kv('Rondes', String(d.maxLap || 0));
+    kv('Snelste', d.best ? fmtLap(d.best.lap_duration) + ' R' + d.best.lap_number : '—');
+    const last = d.laps.length ? d.laps[d.laps.length - 1] : null;
+    const lastDone = [...d.laps].reverse().find(l => l.lap_duration != null);
+    kv('Laatste', lastDone ? fmtLap(lastDone.lap_duration) + ' R' + lastDone.lap_number : '—');
+    const l5 = d.clean.slice(-5);
+    kv('Tempo L5', l5.length >= 3 ? fmtLap(mean(l5.map(l => l.lap_duration))) : '—');
+    const cur = d.stints.length ? d.stints[d.stints.length - 1] : null;
+    const tyre = el('span'); if (cur) { tyre.appendChild(cmpBadge(cur.compound)); tyre.appendChild(document.createTextNode(' ' + (cur.ageStart + (d.maxLap - cur.start)) + ' r. oud')); } else tyre.textContent = '—';
+    const r = el('div', { class: 'kv' }); r.appendChild(el('span', null, 'Band')); r.appendChild(tyre); box.appendChild(r);
+    kv('Pitstops', String(d.pits.length));
+    grid.appendChild(box);
+  }
+  host.appendChild(grid);
+  const g = gaps.length ? gaps[gaps.length - 1] : null;
+  const line = el('div', { class: 'gapline' });
+  if (g) {
+    const ahead = g.y > 0 ? driverLabel(b.num) : driverLabel(a.num);
+    line.appendChild(document.createTextNode('Gap na ronde ' + g.x + ': '));
+    line.appendChild(el('b', null, ahead + ' ligt ' + Math.abs(g.y).toFixed(3) + ' s voor'));
+  } else line.textContent = 'Gap: nog niet te bepalen (geen gezamenlijke rondes).';
+  host.appendChild(line);
+  if (S.lastUpdate) host.appendChild(el('div', { class: 'note' }, 'Laatst bijgewerkt ' + fmtTime(S.lastUpdate) + (stateOfSession().live ? ' · ververst elke 30 s' : '')));
+}
+
+function renderLaps(a, b) {
+  const host = $('chLaps');
+  const all = [a, b];
+  const times = all.flatMap(d => d.clean.map(l => l.lap_duration));
+  const lg = $('lgLaps'); lg.textContent = '';
+  for (const [role, d] of [['A', a], ['B', b]]) {
+    const s = el('span'); const sw = el('span', { class: 'sw' }); sw.style.background = COL[role];
+    s.appendChild(sw); s.appendChild(document.createTextNode(driverLabel(d.num))); lg.appendChild(s);
+  }
+  const sp = el('span'); sp.appendChild(document.createTextNode('Ring = band · stippellijn = pitstop')); lg.appendChild(sp);
+  if (!times.length) { host.textContent = ''; host.appendChild(el('p', { class: 'note' }, 'Geen schone ronden beschikbaar.')); $('ntLaps').textContent = ''; return; }
+  const lo = Math.min(...times), hi = Math.max(...times), pad = Math.max(0.2, (hi - lo) * 0.06);
+  const maxLap = Math.max(a.maxLap, b.maxLap, 2);
+  const series = [], vlines = [];
+  const tooltip = {};
+  for (const [role, d] of [['A', a], ['B', b]]) {
+    const pts = d.clean.map(l => {
+      const stint = d.stints.find(s => l.lap_number >= s.start && l.lap_number <= s.end);
+      return { x: l.lap_number, y: l.lap_duration, stroke: stint ? CMP[stint.compound] : COL[role] };
+    });
+    series.push({ color: COL[role], segs: segmentsOf(pts), dots: true });
+    for (const p of d.pits) vlines.push({ x: p.lap_number, color: COL[role] });
+    tooltip[role] = d;
+  }
+  drawChart(host, {
+    series, vlines, xDomain: [1, maxLap], yDomain: [lo - pad, hi + pad], yFmt: fmtLap,
+    onPick: lap => {
+      const parts = [];
+      for (const [role, d] of [['A', a], ['B', b]]) {
+        const l = S.laps[d.num] && S.laps[d.num].get(lap);
+        const stint = d.stints.find(s => lap >= s.start && lap <= s.end);
+        const age = stint ? stint.ageStart + (lap - stint.start) : null;
+        parts.push(driverLabel(d.num) + ' ' + (l && l.lap_duration != null ? fmtLap(l.lap_duration) : '—') +
+          (l && !d.isClean(l) && l.lap_duration != null ? '*' : '') + (stint ? ' ' + CMP_LETTER[stint.compound] + age : ''));
+      }
+      $('pkLaps').textContent = 'Ronde ' + lap + ': ' + parts.join(' | ') + '   (* = niet getekend: pit/SC/VSC)';
+    }
+  });
+  const skipped = all.reduce((s, d) => s + d.laps.filter(l => l.lap_duration != null).length - d.clean.length, 0);
+  $('ntLaps').textContent = skipped + ' ronden (in/uit, eerste ronde, SC/VSC, trage rondes) zijn niet getekend. Drempel A: ' +
+    (a.thr ? fmtLap(a.thr) : '—') + ', B: ' + (b.thr ? fmtLap(b.thr) : '—') + '.';
+}
+
+function renderGap(a, b) {
+  const host = $('chGap'); const pts = gapSeries(a, b);
+  if (pts.length < 2) { host.textContent = ''; host.appendChild(el('p', { class: 'note' }, 'Nog te weinig gezamenlijke rondes.')); $('pkGap').textContent = ''; return; }
+  const ys = pts.map(p => p.y), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), pad = Math.max(1, (hi - lo) * 0.08);
+  const vl = [];
+  for (const [role, d] of [['A', a], ['B', b]]) for (const p of d.pits) vl.push({ x: p.lap_number, color: COL[role] });
+  drawChart(host, {
+    series: [{ color: '#e8ecf4', segs: segmentsOf(pts), dots: false }], vlines: vl, zero: true,
+    xDomain: [2, Math.max(...pts.map(p => p.x), 3)], yDomain: [lo - pad, hi + pad], yFmt: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(0) + 's',
+    onPick: lap => {
+      const p = pts.find(q => q.x === lap); if (!p) return;
+      $('pkGap').textContent = 'Ronde ' + lap + ': ' + driverLabel(p.y > 0 ? b.num : a.num) + ' ligt ' + Math.abs(p.y).toFixed(3) + ' s voor';
+    }
+  });
+}
+
+function renderStrategy(a, b) {
+  const host = $('chStrat'); host.textContent = '';
+  const res = S.result.reduce((m, r) => Math.max(m, r.number_of_laps || 0), 0);
+  const total = Math.max(a.maxLap, b.maxLap, res, 2);
+  const W = Math.max(280, host.clientWidth || 340), rowH = 26, gap = 10, left = 36, H = 2 * rowH + gap + 24;
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img' });
+  const sx = lap => left + (lap - 1) / total * (W - left - 6);
+  [[a, 'A', 0], [b, 'B', 1]].forEach(([d, role, i]) => {
+    const y = 4 + i * (rowH + gap);
+    svg.appendChild(svgEl('text', { x: 0, y: y + rowH / 2 + 4, fill: COL[role], 'font-size': 12, 'font-weight': 700 }, driverLabel(d.num)));
+    svg.appendChild(svgEl('rect', { x: left, y, width: W - left - 6, height: rowH, rx: 4, fill: '#0f121a' }));
+    for (const s of d.stints) {
+      const x1 = sx(s.start), x2 = sx(Math.min(s.end, total) + 1);
+      const k = s.compound;
+      svg.appendChild(svgEl('rect', { x: x1, y, width: Math.max(2, x2 - x1 - 1), height: rowH, rx: 4, fill: CMP[k] || CMP.UNKNOWN, opacity: .92 }));
+      if (x2 - x1 > 34) svg.appendChild(svgEl('text', { x: (x1 + x2) / 2, y: y + rowH / 2 + 4, fill: '#111', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle' }, CMP_LETTER[k] + ' ' + (s.end - s.start + 1)));
+    }
+    for (const p of d.pits) svg.appendChild(svgEl('line', { x1: sx(p.lap_number + 1), x2: sx(p.lap_number + 1), y1: y - 3, y2: y + rowH + 3, stroke: '#fff', 'stroke-width': 2 }));
+  });
+  for (const t of niceTicks(1, total, 6)) svg.appendChild(svgEl('text', { x: sx(t), y: H - 4, fill: '#8b94a8', 'font-size': 11, 'text-anchor': 'middle' }, String(Math.round(t))));
+  host.appendChild(svg);
+
+  const lg = $('lgCmp'); lg.textContent = '';
+  for (const k of ['SOFT', 'MEDIUM', 'HARD', 'INTERMEDIATE', 'WET']) {
+    const s = el('span'); const d = el('span', { class: 'dot' }); d.style.background = CMP[k]; s.appendChild(d); s.appendChild(document.createTextNode(k.charAt(0) + k.slice(1).toLowerCase())); lg.appendChild(s);
+  }
+
+  const tb = $('tbPit'); tb.textContent = '';
+  const head = el('tr'); ['Coureur', 'Stop', 'Ronde', 'Van → naar', 'Pitlane (s)', 'Stilstand (s)'].forEach((h, i) => head.appendChild(el('th', i === 0 || i === 3 ? { class: 'l' } : null, h)));
+  tb.appendChild(head);
+  let rows = 0;
+  for (const d of [a, b]) {
+    d.pits.forEach((p, i) => {
+      const from = d.stints.find(s => s.end === p.lap_number) || d.stints[i];
+      const to = d.stints[i + 1];
+      const tr = el('tr');
+      tr.appendChild(el('td', { class: 'l' }, driverLabel(d.num)));
+      tr.appendChild(el('td', null, String(i + 1)));
+      tr.appendChild(el('td', null, String(p.lap_number)));
+      const ft = el('td', { class: 'l' }); if (from) ft.appendChild(cmpBadge(from.compound)); ft.appendChild(document.createTextNode(' → ')); if (to) ft.appendChild(cmpBadge(to.compound)); else ft.appendChild(document.createTextNode('?')); tr.appendChild(ft);
+      tr.appendChild(el('td', null, p.pit_duration != null ? Number(p.pit_duration).toFixed(1) : (p.lane_duration != null ? Number(p.lane_duration).toFixed(1) : '—')));
+      tr.appendChild(el('td', null, p.stop_duration != null ? Number(p.stop_duration).toFixed(1) : '—'));
+      tb.appendChild(tr); rows++;
+    });
+  }
+  if (!rows) { const tr = el('tr'); const td = el('td', { class: 'l', colspan: 6 }, 'Nog geen pitstops geregistreerd.'); tr.appendChild(td); tb.appendChild(tr); }
+}
+
+function renderStints(a, b) {
+  const tb = $('tbStint'); tb.textContent = '';
+  const head = el('tr'); ['Coureur', 'Stint', 'Band', 'Rondes', 'Schoon', 'Gem. tijd', 'Ruw s/r', 'Gecorr. s/r'].forEach((h, i) => head.appendChild(el('th', i === 0 ? { class: 'l' } : null, h)));
+  tb.appendChild(head);
+  const slopeCell = v => { const td = el('td', null, v == null ? '—' : fmtSigned(v)); if (v != null) td.className = v > 0.002 ? 'pos' : v < -0.002 ? 'neg' : ''; return td; };
+  for (const d of [a, b]) {
+    for (const s of d.stints) {
+      const tr = el('tr');
+      tr.appendChild(el('td', { class: 'l' }, driverLabel(d.num)));
+      tr.appendChild(el('td', null, String(s.n)));
+      const bt = el('td'); bt.appendChild(cmpBadge(s.compound)); if (s.ageStart > 0) bt.appendChild(document.createTextNode(' +' + s.ageStart)); tr.appendChild(bt);
+      tr.appendChild(el('td', null, s.start + '–' + s.end + (s.open ? '…' : '')));
+      tr.appendChild(el('td', null, String(s.clean)));
+      tr.appendChild(el('td', null, s.avg != null ? fmtLap(s.avg) : '—'));
+      tr.appendChild(slopeCell(s.slopeRaw)); tr.appendChild(slopeCell(s.slopeCor));
+      tb.appendChild(tr);
+    }
+  }
+  if (tb.rows.length === 1) { const tr = el('tr'); tr.appendChild(el('td', { class: 'l', colspan: 8 }, 'Nog geen stintdata.')); tb.appendChild(tr); }
+
+  const tc = $('tbCmp'); tc.textContent = '';
+  const h2 = el('tr'); ['Coureur', 'Band', 'Stints', 'Schone r.', 'Gem. tijd', 'Ruw s/r', 'Gecorr. s/r'].forEach((h, i) => h2.appendChild(el('th', i === 0 ? { class: 'l' } : null, h)));
+  tc.appendChild(h2);
+  for (const d of [a, b]) {
+    const groups = {};
+    for (const s of d.stints) { (groups[s.compound] = groups[s.compound] || []).push(s); }
+    for (const k of Object.keys(groups)) {
+      const g = groups[k], ok = g.filter(s => s.slopeCor != null);
+      const w = ok.reduce((t, s) => t + s.clean, 0);
+      const wavg = f => ok.length ? ok.reduce((t, s) => t + f(s) * s.clean, 0) / w : null;
+      const all = g.filter(s => s.avg != null); const nAll = all.reduce((t, s) => t + s.clean, 0);
+      const tr = el('tr');
+      tr.appendChild(el('td', { class: 'l' }, driverLabel(d.num)));
+      const bt = el('td'); bt.appendChild(cmpBadge(k)); tr.appendChild(bt);
+      tr.appendChild(el('td', null, String(g.length)));
+      tr.appendChild(el('td', null, String(g.reduce((t, s) => t + s.clean, 0))));
+      tr.appendChild(el('td', null, nAll ? fmtLap(all.reduce((t, s) => t + s.avg * s.clean, 0) / nAll) : '—'));
+      tr.appendChild(slopeCell(wavg(s => s.slopeRaw))); tr.appendChild(slopeCell(wavg(s => s.slopeCor)));
+      tc.appendChild(tr);
+    }
+  }
+  if (tc.rows.length === 1) { const tr = el('tr'); tr.appendChild(el('td', { class: 'l', colspan: 7 }, 'Nog geen stintdata.')); tc.appendChild(tr); }
+}
+
+function renderRC() {
+  const host = $('rc'); host.textContent = '';
+  const items = S.rc.filter(r => r.category === 'SafetyCar' || r.flag === 'RED' || r.flag === 'CHEQUERED' ||
+    /PENALTY|INVESTIGAT|NOTED/i.test(r.message || '')).slice(-14).reverse();
+  if (!items.length) { host.appendChild(el('p', { class: 'note' }, 'Geen safety car, rode vlag of straffen geregistreerd.')); return; }
+  for (const r of items) {
+    const row = el('div', { class: 'rc' });
+    row.appendChild(el('time', null, (r.lap_number != null ? 'R' + r.lap_number : '') + ' ' + (r.date ? new Date(r.date).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : '')));
+    row.appendChild(document.createTextNode(String(r.message || '')));
+    host.appendChild(row);
+  }
+}
+
+/* ====================== laden ====================== */
+async function fetchLaps(num, gen) {
+  const sk = S.session.session_key;
+  const m = S.laps[num] || (S.laps[num] = new Map());
+  const last = m.size ? Math.max(...m.keys()) : 0;
+  const p = ['session_key=' + sk, 'driver_number=' + num];
+  if (last > 1) p.push('lap_number>=' + last);          // incrementeel: alleen nieuwe/onvolledige ronde
+  const rows = await lim('laps', p);
+  if (gen !== S.gen) return;
+  rows.forEach(l => m.set(l.lap_number, l));
+}
+
+async function refresh() {
+  if (S.loading || !S.session || S.A == null || S.B == null) return;
+  S.loading = true; $('btnRefresh').disabled = true; showErr(null);
+  const gen = S.gen, sk = S.session.session_key;
+  try {
+    const [stints, pits, rc, result] = await Promise.all([
+      lim('stints', ['session_key=' + sk]), lim('pit', ['session_key=' + sk]),
+      lim('race_control', ['session_key=' + sk]), lim('session_result', ['session_key=' + sk])
+    ]);
+    await Promise.all([fetchLaps(S.A, gen), fetchLaps(S.B, gen)]);
+    if (gen !== S.gen) return;
+    S.stints = stints; S.pits = pits; S.rc = rc; S.result = result; S.lastUpdate = new Date();
+    renderAll();
+  } catch (e) {
+    if (e instanceof AuthError) showErr(e.message + '. Voor een lopende sessie is mogelijk een API-token nodig (niet geverifieerd): vul die in bij Instellingen.');
+    else showErr(e.message);
+    renderAll();
+  } finally {
+    S.loading = false; $('btnRefresh').disabled = false; schedule();
+  }
+}
+
+function schedule() {
+  clearTimeout(S.timer);
+  const st = stateOfSession();
+  if (!(st.live || st.soon)) return;
+  S.timer = setTimeout(async () => { if (!document.hidden) await refresh(); else schedule(); }, REFRESH_MS);
+}
+
+function fillDriverSelects() {
+  const sA = $('selA'), sB = $('selB'); sA.textContent = ''; sB.textContent = '';
+  for (const d of S.drivers) {
+    const t = d.name_acronym + ' – ' + d.full_name + (d.team_name ? ' (' + d.team_name + ')' : '');
+    sA.appendChild(new Option(t, d.driver_number)); sB.appendChild(new Option(t, d.driver_number));
+  }
+  sA.value = String(S.A); sB.value = String(S.B);
+}
+
+async function selectSession(key, preset) {
+  S.gen++; clearTimeout(S.timer);
+  S.session = S.sessions.find(s => s.session_key === key);
+  S.laps = {}; S.stints = []; S.pits = []; S.rc = []; S.result = []; S.lastUpdate = null;
+  showErr(null);
+  try {
+    const sk = S.session.session_key;
+    const [drivers, result] = await Promise.all([lim('drivers', ['session_key=' + sk]), lim('session_result', ['session_key=' + sk])]);
+    S.drivers = drivers.sort((x, y) => x.driver_number - y.driver_number);
+    S.byNum = {}; drivers.forEach(d => { S.byNum[d.driver_number] = d; });
+    if (!drivers.length) { showErr('Geen coureurs gevonden voor deze sessie.'); return; }
+    const byAcr = c => (drivers.find(d => d.name_acronym === c) || {}).driver_number;
+    const wantA = preset && preset.a ? byAcr(preset.a) : byAcr(store.get('accA', 'VER'));
+    const wantB = preset && preset.b ? byAcr(preset.b) : byAcr(store.get('accB', 'HAD'));
+    const top = result.slice().sort((x, y) => (x.position || 99) - (y.position || 99)).map(r => r.driver_number);
+    S.A = wantA != null ? wantA : (top[0] != null ? top[0] : drivers[0].driver_number);
+    S.B = wantB != null && wantB !== S.A ? wantB : (top.find(n => n !== S.A) != null ? top.find(n => n !== S.A) : drivers.find(d => d.driver_number !== S.A).driver_number);
+    fillDriverSelects();
+  } catch (e) {
+    showErr(e instanceof AuthError ? e.message + ' (token nodig? zie Instellingen)' : e.message); return;
+  }
+  await refresh();
+}
+
+function pickDefaultSession(list) {
+  const now = Date.now();
+  const live = list.find(s => now >= Date.parse(s.date_start) - 5 * 60e3 && now <= Date.parse(s.date_end) + 30 * 60e3);
+  if (live) return live;
+  const upcoming = list.filter(s => Date.parse(s.date_start) > now).sort((x, y) => Date.parse(x.date_start) - Date.parse(y.date_start))[0];
+  if (upcoming && Date.parse(upcoming.date_start) - now < 3 * 3600e3) return upcoming;
+  const past = list.filter(s => Date.parse(s.date_start) <= now).sort((x, y) => Date.parse(y.date_start) - Date.parse(x.date_start))[0];
+  return past || list[0];
+}
+
+async function loadYear(year, wantKey, preset) {
+  S.year = year; showErr(null);
+  try {
+    const list = await lim('sessions', ['year=' + year]);
+    S.sessions = list.sort((x, y) => Date.parse(y.date_start) - Date.parse(x.date_start));
+  } catch (e) { showErr(e.message); return; }
+  const sel = $('selSession'); sel.textContent = '';
+  for (const s of S.sessions) {
+    const d = new Date(s.date_start).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+    sel.appendChild(new Option((s.country_name || s.location) + ' – ' + s.session_name + ' (' + d + ')', s.session_key));
+  }
+  if (!S.sessions.length) { showErr('Geen sessies gevonden voor ' + year + '.'); return; }
+  const chosen = (wantKey && S.sessions.find(s => s.session_key === wantKey)) || pickDefaultSession(S.sessions);
+  sel.value = String(chosen.session_key);
+  await selectSession(chosen.session_key, preset);
+}
+
+function bindUI() {
+  const y = new Date().getFullYear(), sy = $('selYear');
+  for (let v = y; v >= 2023; v--) sy.appendChild(new Option(String(v), v));
+  $('inFuel').value = S.fuel; $('inToken').value = S.token;
+  sy.addEventListener('change', () => loadYear(Number(sy.value)));
+  $('selSession').addEventListener('change', e => selectSession(Number(e.target.value)));
+  $('selA').addEventListener('change', e => { S.A = Number(e.target.value); store.set('accA', S.byNum[S.A].name_acronym); refresh(); });
+  $('selB').addEventListener('change', e => { S.B = Number(e.target.value); store.set('accB', S.byNum[S.B].name_acronym); refresh(); });
+  $('btnRefresh').addEventListener('click', refresh);
+  $('btnSave').addEventListener('click', () => {
+    const f = Number($('inFuel').value);
+    S.fuel = isFinite(f) && f >= 0 && f <= 0.2 ? f : 0.035;
+    S.token = $('inToken').value.trim();
+    store.set('fuel', S.fuel); store.set('token', S.token);
+    $('inFuel').value = S.fuel; refresh();
+  });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { schedule(); const st = stateOfSession(); if (st.live) refresh(); } });
+}
+
+(async function init() {
+  bindUI();
+  const q = new URLSearchParams(location.search);
+  const year = Number(q.get('year')) || new Date().getFullYear();
+  $('selYear').value = String(year);
+  await loadYear(year, Number(q.get('session')) || null, { a: q.get('a'), b: q.get('b') });
+})();
+</script>
+</body>
+</html>
