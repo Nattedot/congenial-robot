@@ -48,6 +48,10 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setSupportZoom(false);
 
+        // Alleen de lokale pagina wordt geladen (externe links openen in de browser),
+        // dus de brug is niet bereikbaar voor externe content.
+        web.addJavascriptInterface(new NativeHttp(web), "NativeHttp");
+
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

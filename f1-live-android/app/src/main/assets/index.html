@@ -84,7 +84,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
       <label>Brandstofcorrectie (s per ronde)
         <input id="inFuel" type="number" step="0.005" min="0" max="0.2">
       </label>
-      <label>OpenF1 API-token (optioneel)
+      <label>OpenF1-sleutel (optioneel, voor live data)
         <input id="inToken" type="password" autocomplete="off" placeholder="alleen nodig als OpenF1 toegang weigert">
       </label>
     </div>
@@ -169,28 +169,57 @@ function limited(fn) {            // max ~3 requests/s, in volgorde
   return p;
 }
 
+const pending = new Map(); let reqSeq = 0;
+window.__nativeHttpResult = (id, status, body) => {
+  const resolve = pending.get(id);
+  if (resolve) { pending.delete(id); resolve({ status, body }); }
+};
+function httpGet(url) {
+  if (window.NativeHttp) {            // in de app: native, geen CORS-beperkingen
+    return new Promise(resolve => {
+      const id = 'r' + (++reqSeq);
+      pending.set(id, resolve);
+      window.NativeHttp.get(id, url, S.token || '');
+    });
+  }
+  const headers = {};                 // in een gewone browser (testen)
+  if (S.token) headers.Authorization = 'Bearer ' + S.token;
+  return fetch(url, { headers }).then(async r => ({ status: r.status, body: await r.text() }))
+    .catch(e => ({ status: -2, body: e.message }));
+}
+
 async function api(endpoint, params) {
   const q = (params || []).join('&');
   const url = OF1 + '/' + endpoint + (q ? '?' + q : '');
   for (let attempt = 0; attempt < 5; attempt++) {
-    const headers = {};
-    if (S.token) headers.Authorization = 'Bearer ' + S.token;   // alleen dan preflight
-    let r;
-    try {
-      r = await fetch(url, { headers });
-    } catch (e) {
-      throw new Error('Netwerkfout naar api.openf1.org (' + endpoint + '): ' + e.message);
-    }
+    const r = await httpGet(url);
+    if (r.status === -2) throw new Error('Netwerkfout naar api.openf1.org (' + endpoint + '): ' + r.body +
+      (window.NativeHttp ? '' : ' (in een browser kan dit ook een 401 zonder CORS-headers zijn)'));
     if (r.status === 404) return [];                 // OpenF1: 404 = geen resultaten
     if (r.status === 429) { await sleep(2500 * (attempt + 1)); continue; }
     if (r.status === 401 || r.status === 403) {
-      throw new AuthError('OpenF1 weigerde toegang (HTTP ' + r.status + ') voor ' + endpoint);
+      let detail = ''; try { detail = JSON.parse(r.body).detail || ''; } catch (e) { detail = String(r.body).slice(0, 200); }
+      const err = new AuthError('HTTP ' + r.status + ' van api.openf1.org (' + endpoint + ')');
+      err.detail = detail; err.live = /live f1 session/i.test(detail);
+      throw err;
     }
-    if (!r.ok) throw new Error('HTTP ' + r.status + ' van api.openf1.org (' + endpoint + ')');
-    return r.json();
+    if (r.status < 200 || r.status >= 300) throw new Error('HTTP ' + r.status + ' van api.openf1.org (' + endpoint + ')');
+    try { return JSON.parse(r.body); } catch (e) { throw new Error('Ongeldig antwoord van api.openf1.org (' + endpoint + ')'); }
   }
   throw new Error('OpenF1 rate limit (HTTP 429) bleef optreden. Wacht ongeveer een minuut en tik op Ververs; wissel niet te snel tussen sessies.');
 }
+
+function explainError(e) {
+  if (!(e instanceof AuthError)) return e.message;
+  const head = e.live
+    ? 'Er loopt een live F1-sessie. OpenF1 geeft dan geen gratis data, ook niet van oude sessies. Volgens openf1.org loopt "live" van 30 min voor tot 30 min na een sessie.'
+    : 'OpenF1 weigerde toegang (' + e.message + ').';
+  return head + ' De app probeert het elke minuut opnieuw en laadt vanzelf zodra de data weer vrij is. ' +
+    'Live data nu: OpenF1-abonnement (€9,90/maand volgens openf1.org); vul de sleutel in bij Instellingen (wordt als Bearer-token verstuurd: aanname, niet getest). ' +
+    (e.detail ? 'Melding van OpenF1: ' + e.detail : '');
+}
+let authRetry = null;
+function retryLater(fn) { clearTimeout(authRetry); authRetry = setTimeout(fn, 60000); }
 const lim = (ep, p) => limited(() => api(ep, p));
 
 /* ====================== opmaak ====================== */
@@ -603,6 +632,7 @@ async function fetchLaps(num, gen) {
 
 async function refresh() {
   if (S.loading || !S.session || S.A == null || S.B == null) return;
+  clearTimeout(authRetry);
   S.loading = true; $('btnRefresh').disabled = true; showErr(null); S.failed = false;
   const gen = S.gen, sk = S.session.session_key;
   try {
@@ -618,8 +648,8 @@ async function refresh() {
     renderAll();
   } catch (e) {
     S.failed = true;
-    if (e instanceof AuthError) showErr(e.message + '. Voor een lopende sessie is mogelijk een API-token nodig (niet geverifieerd): vul die in bij Instellingen.');
-    else showErr(e.message);
+    showErr(explainError(e));
+    if (e instanceof AuthError) retryLater(refresh);
     renderAll();
   } finally {
     S.loading = false; $('btnRefresh').disabled = false; schedule();
@@ -643,7 +673,7 @@ function fillDriverSelects() {
 }
 
 async function selectSession(key, preset) {
-  S.gen++; clearTimeout(S.timer);
+  S.gen++; clearTimeout(S.timer); clearTimeout(authRetry);
   S.session = S.sessions.find(s => s.session_key === key);
   S.laps = {}; S.stints = []; S.pits = []; S.rc = []; S.result = []; S.lastUpdate = null;
   showErr(null);
@@ -661,7 +691,9 @@ async function selectSession(key, preset) {
     S.B = wantB != null && wantB !== S.A ? wantB : (top.find(n => n !== S.A) != null ? top.find(n => n !== S.A) : drivers.find(d => d.driver_number !== S.A).driver_number);
     fillDriverSelects();
   } catch (e) {
-    showErr(e instanceof AuthError ? e.message + ' (token nodig? zie Instellingen)' : e.message); return;
+    S.failed = true; showErr(explainError(e));
+    if (e instanceof AuthError) retryLater(() => selectSession(key, preset));
+    return;
   }
   await refresh();
 }
@@ -677,11 +709,15 @@ function pickDefaultSession(list) {
 }
 
 async function loadYear(year, wantKey, preset) {
-  S.year = year; showErr(null);
+  S.year = year; showErr(null); clearTimeout(authRetry);
   try {
     const list = await lim('sessions', ['year=' + year]);
     S.sessions = list.sort((x, y) => Date.parse(y.date_start) - Date.parse(x.date_start));
-  } catch (e) { showErr(e.message); return; }
+  } catch (e) {
+    S.failed = true; showErr(explainError(e));
+    if (e instanceof AuthError) retryLater(() => loadYear(year, wantKey, preset));
+    return;
+  }
   const sel = $('selSession'); sel.textContent = '';
   for (const s of S.sessions) {
     const d = new Date(s.date_start).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
