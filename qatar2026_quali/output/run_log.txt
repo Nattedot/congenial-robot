@@ -1,0 +1,136 @@
+/usr/local/lib/python3.13/site-packages/fastf1/req.py:251: FutureWarning: `.enable_cache` is deprecated and will be removed in a future version. Use `.configure` instead.
+  warnings.warn("`.enable_cache` is deprecated and will be removed in a "
+events      WARNING 	Correcting user input 'Qatar' to 'Qatar Grand Prix'
+[analyse] FastF1 3.10.0: Qatar Grand Prix - Qualifying
+core           INFO 	Loading data for Qatar Grand Prix - Qualifying [v3.10.0]
+req            INFO 	No cached data found for session_info. Loading data...
+_api           INFO 	Fetching session info data...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+logger      WARNING 	Failed to load session info data!
+req            INFO 	No cached data found for driver_info. Loading data...
+_api           INFO 	Fetching driver list...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+core        WARNING 	Failed to load extended driver information!
+req            INFO 	No cached data found for session_status_data. Loading data...
+_api           INFO 	Fetching session status data...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+logger      WARNING 	Failed to load session status data!
+req            INFO 	No cached data found for track_status_data. Loading data...
+_api           INFO 	Fetching track status data...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+logger      WARNING 	Failed to load track status data!
+req            INFO 	No cached data found for _extended_timing_data. Loading data...
+_api           INFO 	Fetching timing data...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+logger      WARNING 	Failed to load timing data!
+req            INFO 	No cached data found for car_data. Loading data...
+_api           INFO 	Fetching car data...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+core        WARNING 	Car telemetry data is unavailable!
+req            INFO 	No cached data found for position_data. Loading data...
+_api           INFO 	Fetching position data...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+core        WARNING 	Car position data is unavailable!
+core        WARNING 	Failed to determine `Session.t0_date`!
+req            INFO 	No cached data found for weather_data. Loading data...
+_api           INFO 	Fetching weather data...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+logger      WARNING 	Failed to load weather data!
+req            INFO 	No cached data found for race_control_messages. Loading data...
+_api           INFO 	Fetching race control messages...
+tokens         INFO 	Signing in to Formula 1 account...
+transport    WARNING 	Failed to authenticate with Formula 1 account, continuing without authentication: No F1 account credentials available. Set the environment variables F1_USERNAME and F1_PASSWORD.
+logger      WARNING 	Failed to load race control messages!
+core           INFO 	Finished loading data for 22 drivers: ['63', '12', '1', '81', '6', '3', '16', '41', '44', '30', '87', '10', '5', '43', '51', '27', '55', '23', '14', '18', '77', '11']
+[analyse] FastF1 kon geen timing/telemetrie laden: DataNotLoadedError: The data you are trying to access has not been loaded yet. See `Session.load`
+[analyse] session.get_circuit_info() faalt (DataNotLoadedError); fallback fastf1.mvapi.get_circuit_info(circuit_key=150)
+[analyse] OpenF1 session_key=11424, nummers: {'VER': 3, 'HAD': 6}
+[analyse] VER: snelste Q3-ronde = ronde 11, 1:22.332 (opgegeven 1:22.332, OpenF1 Q3-resultaat 1:22.332) -> KLOPT
+[analyse]    starttijd OpenF1 18:59:22.029000 -> finishlijnpassage 18:59:21.802148 (correctie -227 ms)
+[analyse]    controle: finishlijnpassage einde ronde ligt +26 ms van start + officiële rondetijd
+[analyse] HAD: snelste Q3-ronde = ronde 11, 1:22.291 (opgegeven 1:22.291, OpenF1 Q3-resultaat 1:22.291) -> KLOPT
+[analyse]    starttijd OpenF1 18:59:30.711000 -> finishlijnpassage 18:59:30.607537 (correctie -103 ms)
+[analyse]    controle: finishlijnpassage einde ronde ligt -92 ms van start + officiële rondetijd
+[analyse] VER: 624 samples, geïntegreerde afstand 5382.2 m, Time eind 82.332 s
+[analyse] HAD: 627 samples, geïntegreerde afstand 5391.2 m, Time eind 82.291 s
+[analyse] VER: afstandsankers ruw [0.0, 2077.4, 3658.3, 5382.2] m, schaal per sector [0.03, 0.15, 0.09] %
+[analyse] HAD: afstandsankers ruw [0.0, 2078.6, 3664.2, 5391.2] m, schaal per sector [-0.03, -0.15, -0.09] %
+[analyse] Gemeenschappelijke rondelengte voor vergelijking: 5386.7 m (officieel Lusail: 5419 m; verschil komt van speed-integratie)
+[analyse] Sectorgrenzen (m): S1/S2 2078, S2/S3 3661
+[analyse] VER: Source-telling {'pos': 320, 'car': 303, 'interpolation': 1}
+[analyse] HAD: Source-telling {'pos': 321, 'car': 305, 'interpolation': 1}
+[analyse] opgeslagen: /home/user/congenial-robot/qatar2026_quali/output/qatar2026_Q3_VER_vs_HAD_telemetrie.png
+[analyse] opgeslagen: /home/user/congenial-robot/qatar2026_quali/output/qatar2026_Q3_VER_vs_HAD_minisectoren.png
+
+=== Sectoren ===
+ Sector  Van_m  Tot_m  VER_tijd_s  VER_min_kmh  VER_top_kmh  HAD_tijd_s  HAD_min_kmh  HAD_top_kmh  Verschil_VER_min_HAD_s Sneller
+    S1      0   2078      30.371          161          326      30.392          160          326                  -0.021     VER
+    S2   2078   3661      27.688           94          319      27.606           99          319                   0.082     HAD
+    S3   3661   5387      24.273          161          318      24.293          158          318                  -0.020     VER
+
+=== Snelheidsvallen (OpenF1 i1/i2/speedtrap, km/h) ===
+ {'VER': {'i1_speed': 237, 'i2_speed': 316, 'st_speed': 319}, 'HAD': {'i1_speed': 237, 'i2_speed': 317, 'st_speed': 318}}
+
+=== Bochten ===
+ Bocht  Afstand_apex_m  Segment_van_m  Segment_tot_m  VER_min_kmh  VER_min_op_m  VER_rempunt_m  VER_rempunt_resolutie_m  VER_min_gas_pct  VER_min_versn  HAD_min_kmh  HAD_min_op_m  HAD_rempunt_m  HAD_rempunt_resolutie_m  HAD_min_gas_pct  HAD_min_versn  Delta_segment_s Sneller
+    1             787              0            931          161           783          647.0                     22.0                0              4          160           782          634.0                     20.0                0              4           -0.029     VER
+    2            1074            931           1189          172          1092         1000.0                     17.0                0              4          174          1090          996.0                     28.0                0              4            0.030     HAD
+    3            1304           1189           1514          225          1195            NaN                      NaN              100              5          227          1203            NaN                      NaN              100              6            0.010     HAD
+    4            1724           1514           1800          205          1717         1618.0                     12.0                0              5          203          1724         1641.0                     24.0                0              5            0.002     HAD
+    5            1876           1800           2031          213          1890            NaN                      NaN               21              5          209          1896            NaN                      NaN                5              5           -0.039     VER
+    6            2186           2031           2383           94          2183         2081.0                     16.0                0              2           99          2186         2090.0                     10.0                0              2            0.007     HAD
+    7            2580           2383           2672          145          2585         2471.0                     57.0                0              4          144          2585         2473.0                     24.0                0              4            0.060     HAD
+    8            2763           2672           2826          199          2677            NaN                      NaN              100              5          191          2673            NaN                      NaN              100              4           -0.022     VER
+    9            2889           2826           3008          246          2989            NaN                      NaN              100              6          247          2990            NaN                      NaN              100              6            0.026     HAD
+   10            3127           3008           3282          143          3130         3040.0                     13.0                0              4          149          3144         3050.0                     13.0                0              4            0.029     HAD
+   11            3437           3282           3588          241          3296            NaN                      NaN              100              6          230          3283            NaN                      NaN              100              6           -0.019     VER
+   12            3738           3588           3847          296          3838            NaN                      NaN              100              8          298          3843            NaN                      NaN              100              8            0.007     HAD
+   13            3955           3847           4054          268          4048            NaN                      NaN              100              8          269          4037            NaN                      NaN              100              7           -0.004     VER
+   14            4152           4054           4299          257          4162            NaN                      NaN              100              7          254          4203            NaN                      NaN               41              7           -0.022     VER
+   15            4445           4299           4686          247          4491            NaN                      NaN               29              6          243          4497            NaN                      NaN                0              6           -0.016     VER
+   16            4926           4686           5387          161          4951         4842.0                     33.0                0              4          158          4961         4835.0                     22.0                0              4            0.014     HAD
+
+=== Rechte stukken ===
+               Recht_stuk  Van_m  Tot_m  VER_top_kmh  VER_top_op_m  VER_eind_kmh  HAD_top_kmh  HAD_top_op_m  HAD_eind_kmh  Delta_segment_s Sneller
+Start/finish (T16 -> T1)   5033    625          326           239           298          326           246           300           -0.033     VER
+                T2 -> T4   1145   1605          287          1577           282          289          1572           287            0.044     HAD
+               T7 -> T10   2673   3025          258          2847           236          261          2845           240            0.010     HAD
+              T10 -> T14   3209   4097          319          3622           265          319          3634           265           -0.050     VER
+
+=== Minisectoren ===
+  Minisector  Van_m  Tot_m  VER_s  HAD_s  VER_min_HAD_s Sneller
+          1      0    215  2.456  2.467         -0.011     VER
+          2    215    431  2.391  2.395         -0.004     VER
+          3    431    646  2.501  2.495          0.006     HAD
+          4    646    862  4.120  4.122         -0.003     VER
+          5    862   1077  3.698  3.704         -0.005     VER
+          6   1077   1293  3.615  3.599          0.015     HAD
+          7   1293   1508  2.831  2.820          0.011     HAD
+          8   1508   1724  3.062  3.031          0.032     HAD
+          9   1724   1939  3.560  3.616         -0.057     VER
+         10   1939   2155  3.885  3.885          0.000     HAD
+         11   2155   2370  5.071  5.077         -0.006     VER
+         12   2370   2586  3.940  3.835          0.104     HAD
+         13   2586   2801  3.868  3.933         -0.064     VER
+         14   2801   3017  3.086  3.056          0.030     HAD
+         15   3017   3232  4.406  4.361          0.045     HAD
+         16   3232   3447  3.063  3.095         -0.032     VER
+         17   3447   3663  2.508  2.515         -0.007     VER
+         18   3663   3878  2.555  2.547          0.008     HAD
+         19   3878   4094  2.804  2.811         -0.007     VER
+         20   4094   4309  2.981  3.000         -0.020     VER
+         21   4309   4525  3.014  3.043         -0.029     VER
+         22   4525   4740  2.935  2.909          0.027     HAD
+         23   4740   4956  3.479  3.407          0.072     HAD
+         24   4956   5171  3.652  3.720         -0.068     VER
+         25   5171   5387  2.833  2.837         -0.004     VER
+
+Delta eind: +0.041 s, max VER-achterstand +0.158 s op 3149 m, max VER-voorsprong -0.036 s op 1014 m

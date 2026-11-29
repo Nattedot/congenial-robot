@@ -1,0 +1,5 @@
+Recht_stuk,Van_m,Tot_m,VER_top_kmh,VER_top_op_m,VER_eind_kmh,HAD_top_kmh,HAD_top_op_m,HAD_eind_kmh,Delta_segment_s,Sneller
+Start/finish (T16 -> T1),5033,625,326,239,298,326,246,300,-0.033,VER
+T2 -> T4,1145,1605,287,1577,282,289,1572,287,0.044,HAD
+T7 -> T10,2673,3025,258,2847,236,261,2845,240,0.01,HAD
+T10 -> T14,3209,4097,319,3622,265,319,3634,265,-0.05,VER

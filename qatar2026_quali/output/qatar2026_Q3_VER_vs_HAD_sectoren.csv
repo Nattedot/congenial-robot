@@ -1,0 +1,4 @@
+Sector,Van_m,Tot_m,VER_tijd_s,VER_min_kmh,VER_top_kmh,HAD_tijd_s,HAD_min_kmh,HAD_top_kmh,Verschil_VER_min_HAD_s,Sneller
+S1,0,2078,30.371,161,326,30.392,160,326,-0.021,VER
+S2,2078,3661,27.688,94,319,27.606,99,319,0.082,HAD
+S3,3661,5387,24.273,161,318,24.293,158,318,-0.02,VER

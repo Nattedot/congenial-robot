@@ -1,0 +1,32 @@
+{
+  "laps": {
+    "VER": {
+      "lap": 11,
+      "time": 82.332,
+      "matches_official": true
+    },
+    "HAD": {
+      "lap": 11,
+      "time": 82.291,
+      "matches_official": true
+    }
+  },
+  "lap_length_m": 5386.666766700393,
+  "sector_bounds_m": [
+    2077.961246114332,
+    3661.227879449987
+  ],
+  "speed_traps": {
+    "VER": {
+      "i1_speed": 237,
+      "i2_speed": 316,
+      "st_speed": 319
+    },
+    "HAD": {
+      "i1_speed": 237,
+      "i2_speed": 317,
+      "st_speed": 318
+    }
+  },
+  "delta_end_s": 0.04099290630014707
+}
