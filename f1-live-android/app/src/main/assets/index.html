@@ -103,7 +103,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
   <p class="note" id="ntLaps"></p>
 </section>
 
-<section class="card">
+<section class="card" id="cGap">
   <h2>Gap A t.o.v. B</h2>
   <div id="chGap"></div>
   <div class="pick" id="pkGap"></div>
@@ -111,22 +111,22 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 </section>
 
 <section class="card">
-  <h2>Strategie</h2>
+  <h2 id="hStrat">Strategie</h2>
   <div id="chStrat"></div>
   <div class="legend" id="lgCmp"></div>
-  <div class="tw" style="margin-top:8px"><table id="tbPit"></table></div>
+  <div class="tw" id="pitWrap" style="margin-top:8px"><table id="tbPit"></table></div>
 </section>
 
 <section class="card">
-  <h2>Stints en bandendegradatie</h2>
+  <h2 id="hStint">Stints en bandendegradatie</h2>
   <div class="tw"><table id="tbStint"></table></div>
-  <h2 style="margin-top:14px">Per compound (gewogen over stints)</h2>
-  <div class="tw"><table id="tbCmp"></table></div>
-  <p class="note">Degradatie = helling van rondetijd per ronde binnen een stint (positief = trager). Alleen schone ronden: geen in-/uitronde, geen eerste ronde en ≤106% van de P25-rondetijd van die coureur (filtert safety car/VSC). Stints met minder dan 5 schone ronden worden niet berekend.</p>
-  <p class="note"><b>Let op:</b> baan-evolutie (de baan wordt sneller), verkeer, motormodi en de brandstofaanname zitten in deze cijfers. Een <i>negatieve</i> helling betekent dat de ronden sneller werden, vaak door baan-evolutie of vrije lucht na een stop, niet dat de band geen slijtage heeft. Gebruik de absolute waarde dus niet als bandenslijtage; vergelijk coureurs en compounds onderling in dezelfde race.</p>
+  <div id="cmpWrap"><h2 style="margin-top:14px">Per compound (gewogen over stints)</h2>
+  <div class="tw"><table id="tbCmp"></table></div></div>
+  <p class="note" id="ntDeg">Degradatie = helling van rondetijd per ronde binnen een stint (positief = trager). Alleen schone ronden: geen in-/uitronde, geen eerste ronde en ≤106% van de P25-rondetijd van die coureur (filtert safety car/VSC). Stints met minder dan 5 schone ronden worden niet berekend.</p>
+  <p class="note" id="ntDeg2"><b>Let op:</b> baan-evolutie (de baan wordt sneller), verkeer, motormodi en de brandstofaanname zitten in deze cijfers. Een <i>negatieve</i> helling betekent dat de ronden sneller werden, vaak door baan-evolutie of vrije lucht na een stop, niet dat de band geen slijtage heeft. Gebruik de absolute waarde dus niet als bandenslijtage; vergelijk coureurs en compounds onderling in dezelfde race.</p>
 </section>
 
-<section class="card">
+<section class="card" id="cRc">
   <h2>Race control (safety car, rode vlag, straffen)</h2>
   <div id="rc"></div>
 </section>
@@ -153,7 +153,7 @@ const store = {
 const S = {
   year: null, sessions: [], session: null,
   drivers: [], byNum: {}, A: null, B: null,
-  laps: {}, stints: [], pits: [], rc: [], result: [],
+  laps: {}, stints: [], pits: [], rc: [], result: [], failed: false,
   fuel: Number(store.get('fuel', 0.035)),
   token: String(store.get('token', '')),
   timer: null, lastUpdate: null, loading: false, gen: 0
@@ -172,7 +172,7 @@ function limited(fn) {            // max ~3 requests/s, in volgorde
 async function api(endpoint, params) {
   const q = (params || []).join('&');
   const url = OF1 + '/' + endpoint + (q ? '?' + q : '');
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     const headers = {};
     if (S.token) headers.Authorization = 'Bearer ' + S.token;   // alleen dan preflight
     let r;
@@ -182,14 +182,14 @@ async function api(endpoint, params) {
       throw new Error('Netwerkfout naar api.openf1.org (' + endpoint + '): ' + e.message);
     }
     if (r.status === 404) return [];                 // OpenF1: 404 = geen resultaten
-    if (r.status === 429) { await sleep(1500 * (attempt + 1)); continue; }
+    if (r.status === 429) { await sleep(2500 * (attempt + 1)); continue; }
     if (r.status === 401 || r.status === 403) {
       throw new AuthError('OpenF1 weigerde toegang (HTTP ' + r.status + ') voor ' + endpoint);
     }
     if (!r.ok) throw new Error('HTTP ' + r.status + ' van api.openf1.org (' + endpoint + ')');
     return r.json();
   }
-  throw new Error('OpenF1 rate limit (HTTP 429) bleef optreden; probeer het zo opnieuw.');
+  throw new Error('OpenF1 rate limit (HTTP 429) bleef optreden. Wacht ongeveer een minuut en tik op Ververs; wissel niet te snel tussen sessies.');
 }
 const lim = (ep, p) => limited(() => api(ep, p));
 
@@ -232,6 +232,7 @@ function fit(pts) {     // lineaire regressie, geeft helling
   const d = n * sxx - sx * sx; if (d === 0) return null;
   return (n * sxy - sx * sy) / d;
 }
+const isRace = () => !!S.session && /^(Race|Sprint)$/i.test(S.session.session_name || '');
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 
 function analyse(num) {
@@ -255,10 +256,12 @@ function analyse(num) {
     const raw = inS.map(l => ({ x: l.lap_number, y: l.lap_duration }));
     const cor = inS.map(l => ({ x: l.lap_number, y: l.lap_duration + k * (l.lap_number - 1) }));
     const ok = inS.length >= MIN_CLEAN;
+    const inAll = laps.filter(l => l.lap_number >= s.lap_start && l.lap_number <= end && l.lap_duration != null && !l.is_pit_out_lap);
     return {
       n: s.stint_number, compound: (s.compound || 'UNKNOWN').toUpperCase(), start: s.lap_start, end,
       ageStart: s.tyre_age_at_start || 0, open: s.lap_end == null, clean: inS.length,
       avg: inS.length ? mean(inS.map(l => l.lap_duration)) : null,
+      best: inAll.length ? Math.min(...inAll.map(l => l.lap_duration)) : null,
       slopeRaw: ok ? fit(raw) : null, slopeCor: ok ? fit(cor) : null
     };
   });
@@ -348,8 +351,19 @@ function renderAll() {
   const chip = $('status'); chip.textContent = st.label; chip.className = 'chip ' + st.cls;
   const a = S.A != null ? analyse(S.A) : null, b = S.B != null ? analyse(S.B) : null;
   if (!a || !b) return;
+  const race = isRace();
+  $('cGap').classList.toggle('hide', !race);
+  $('pitWrap').classList.toggle('hide', !race);
+  $('cmpWrap').classList.toggle('hide', !race);
+  $('ntDeg').classList.toggle('hide', !race);
+  $('ntDeg2').classList.toggle('hide', !race);
+  $('cRc').classList.toggle('hide', !race && !S.rc.length);
+  $('hStrat').textContent = race ? 'Strategie' : 'Runs en bandkeuze';
+  $('hStint').textContent = race ? 'Stints en bandendegradatie' : 'Runs per band (snelste ronde)';
   const hasLaps = a.laps.length + b.laps.length > 0;
-  if (!hasLaps) {
+  if (!hasLaps && S.failed) {
+    showInfo(null);
+  } else if (!hasLaps) {
     showInfo('Nog geen rondedata voor deze sessie. Bij een sessie die nog niet is begonnen is dat normaal. Tijdens een lopende sessie kan OpenF1 live-data achter een account zetten (niet geverifieerd); dan verschijnt hier een melding en kun je een token invullen bij Instellingen.');
   } else showInfo(null);
   renderSummary(a, b);
@@ -382,7 +396,7 @@ function renderSummary(a, b) {
     box.appendChild(el('div', { class: 'acr' }, meta.name_acronym || '#' + d.num));
     box.appendChild(el('div', { class: 'note' }, meta.team_name || ''));
     const kv = (k, v) => { const r = el('div', { class: 'kv' }); r.appendChild(el('span', null, k)); r.appendChild(el('span', null, v)); box.appendChild(r); };
-    kv('Eindpositie', res && res.position != null ? 'P' + res.position + (res.dnf ? ' (DNF)' : '') : '—');
+    kv(isRace() ? 'Eindpositie' : 'Positie', res && res.position != null ? 'P' + res.position + (res.dnf ? ' (DNF)' : '') : '—');
     kv('Rondes', String(d.maxLap || 0));
     kv('Snelste', d.best ? fmtLap(d.best.lap_duration) + ' R' + d.best.lap_number : '—');
     const last = d.laps.length ? d.laps[d.laps.length - 1] : null;
@@ -393,18 +407,18 @@ function renderSummary(a, b) {
     const cur = d.stints.length ? d.stints[d.stints.length - 1] : null;
     const tyre = el('span'); if (cur) { tyre.appendChild(cmpBadge(cur.compound)); tyre.appendChild(document.createTextNode(' ' + (cur.ageStart + (d.maxLap - cur.start)) + ' r. oud')); } else tyre.textContent = '—';
     const r = el('div', { class: 'kv' }); r.appendChild(el('span', null, 'Band')); r.appendChild(tyre); box.appendChild(r);
-    kv('Pitstops', String(d.pits.length));
+    if (isRace()) kv('Pitstops', String(d.pits.length));
     grid.appendChild(box);
   }
   host.appendChild(grid);
   const g = gaps.length ? gaps[gaps.length - 1] : null;
   const line = el('div', { class: 'gapline' });
-  if (g) {
+  if (!isRace()) { line.textContent = ''; } else if (g) {
     const ahead = g.y > 0 ? driverLabel(b.num) : driverLabel(a.num);
     line.appendChild(document.createTextNode('Gap na ronde ' + g.x + ': '));
     line.appendChild(el('b', null, ahead + ' ligt ' + Math.abs(g.y).toFixed(3) + ' s voor'));
   } else line.textContent = 'Gap: nog niet te bepalen (geen gezamenlijke rondes).';
-  host.appendChild(line);
+  if (line.textContent || line.childNodes.length) host.appendChild(line);
   if (S.lastUpdate) host.appendChild(el('div', { class: 'note' }, 'Laatst bijgewerkt ' + fmtTime(S.lastUpdate) + (stateOfSession().live ? ' · ververst elke 30 s' : '')));
 }
 
@@ -517,7 +531,8 @@ function renderStrategy(a, b) {
 
 function renderStints(a, b) {
   const tb = $('tbStint'); tb.textContent = '';
-  const head = el('tr'); ['Coureur', 'Stint', 'Band', 'Rondes', 'Schoon', 'Gem. tijd', 'Ruw s/r', 'Gecorr. s/r'].forEach((h, i) => head.appendChild(el('th', i === 0 ? { class: 'l' } : null, h)));
+  const race = isRace();
+  const head = el('tr'); (race ? ['Coureur', 'Stint', 'Band', 'Rondes', 'Schoon', 'Gem. tijd', 'Ruw s/r', 'Gecorr. s/r'] : ['Coureur', 'Run', 'Band', 'Rondes', 'Schoon', 'Gem. tijd', 'Snelste']).forEach((h, i) => head.appendChild(el('th', i === 0 ? { class: 'l' } : null, h)));
   tb.appendChild(head);
   const slopeCell = v => { const td = el('td', null, v == null ? '—' : fmtSigned(v)); if (v != null) td.className = v > 0.002 ? 'pos' : v < -0.002 ? 'neg' : ''; return td; };
   for (const d of [a, b]) {
@@ -529,11 +544,13 @@ function renderStints(a, b) {
       tr.appendChild(el('td', null, s.start + '–' + s.end + (s.open ? '…' : '')));
       tr.appendChild(el('td', null, String(s.clean)));
       tr.appendChild(el('td', null, s.avg != null ? fmtLap(s.avg) : '—'));
-      tr.appendChild(slopeCell(s.slopeRaw)); tr.appendChild(slopeCell(s.slopeCor));
+      if (race) { tr.appendChild(slopeCell(s.slopeRaw)); tr.appendChild(slopeCell(s.slopeCor)); }
+      else tr.appendChild(el('td', null, s.best != null ? fmtLap(s.best) : '—'));
       tb.appendChild(tr);
     }
   }
   if (tb.rows.length === 1) { const tr = el('tr'); tr.appendChild(el('td', { class: 'l', colspan: 8 }, 'Nog geen stintdata.')); tb.appendChild(tr); }
+  if (!race) return;
 
   const tc = $('tbCmp'); tc.textContent = '';
   const h2 = el('tr'); ['Coureur', 'Band', 'Stints', 'Schone r.', 'Gem. tijd', 'Ruw s/r', 'Gecorr. s/r'].forEach((h, i) => h2.appendChild(el('th', i === 0 ? { class: 'l' } : null, h)));
@@ -586,18 +603,21 @@ async function fetchLaps(num, gen) {
 
 async function refresh() {
   if (S.loading || !S.session || S.A == null || S.B == null) return;
-  S.loading = true; $('btnRefresh').disabled = true; showErr(null);
+  S.loading = true; $('btnRefresh').disabled = true; showErr(null); S.failed = false;
   const gen = S.gen, sk = S.session.session_key;
   try {
+    const live = stateOfSession().live;
     const [stints, pits, rc, result] = await Promise.all([
       lim('stints', ['session_key=' + sk]), lim('pit', ['session_key=' + sk]),
-      lim('race_control', ['session_key=' + sk]), lim('session_result', ['session_key=' + sk])
+      isRace() ? lim('race_control', ['session_key=' + sk]) : Promise.resolve([]),
+      (live || !S.result.length) ? lim('session_result', ['session_key=' + sk]) : Promise.resolve(S.result)
     ]);
     await Promise.all([fetchLaps(S.A, gen), fetchLaps(S.B, gen)]);
     if (gen !== S.gen) return;
     S.stints = stints; S.pits = pits; S.rc = rc; S.result = result; S.lastUpdate = new Date();
     renderAll();
   } catch (e) {
+    S.failed = true;
     if (e instanceof AuthError) showErr(e.message + '. Voor een lopende sessie is mogelijk een API-token nodig (niet geverifieerd): vul die in bij Instellingen.');
     else showErr(e.message);
     renderAll();
