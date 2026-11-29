@@ -84,12 +84,21 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
       <label>Brandstofcorrectie (s per ronde)
         <input id="inFuel" type="number" step="0.005" min="0" max="0.2">
       </label>
-      <label>OpenF1-sleutel (optioneel, voor live data)
-        <input id="inToken" type="password" autocomplete="off" placeholder="alleen nodig als OpenF1 toegang weigert">
-      </label>
     </div>
-    <p class="note">Brandstofcorrectie is een <b>aanname</b> (standaard 0,035 s/ronde): auto's worden per ronde lichter en dus sneller. Zonder correctie lijkt de degradatie kleiner dan hij is. Het token wordt alleen lokaal op dit toestel bewaard.</p>
+    <p class="note">Brandstofcorrectie is een <b>aanname</b> (standaard 0,035 s/ronde): auto's worden per ronde lichter en dus sneller. Zonder correctie lijkt de degradatie kleiner dan hij is.</p>
     <button id="btnSave" type="button" style="margin-top:6px">Opslaan en verversen</button>
+
+    <h2 style="margin-top:16px">OpenF1-account (voor live data)</h2>
+    <p class="note" style="margin-top:0">Tijdens en rond een sessie (30 min ervoor tot 30 min erna) geeft OpenF1 alleen data aan abonnees. Vul de gebruikersnaam en het wachtwoord uit de aanmeldmail van OpenF1 in (dus <b>niet</b> je e-mailadres). De app logt zelf in en vernieuwt het uurlijkse token. De gegevens worden versleuteld (Android Keystore) op dit toestel bewaard en alleen naar api.openf1.org gestuurd.</p>
+    <div class="row">
+      <label>Gebruikersnaam <input id="inUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>Wachtwoord <input id="inPass" type="password" autocomplete="off"></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnLogin" type="button">Inloggen en testen</button>
+      <button id="btnLogout" type="button">Uitloggen</button>
+    </div>
+    <p class="note" id="loginState"></p>
   </details>
 </section>
 
@@ -155,7 +164,6 @@ const S = {
   drivers: [], byNum: {}, A: null, B: null,
   laps: {}, stints: [], pits: [], rc: [], result: [], failed: false,
   fuel: Number(store.get('fuel', 0.035)),
-  token: String(store.get('token', '')),
   timer: null, lastUpdate: null, loading: false, gen: 0
 };
 
@@ -179,12 +187,10 @@ function httpGet(url) {
     return new Promise(resolve => {
       const id = 'r' + (++reqSeq);
       pending.set(id, resolve);
-      window.NativeHttp.get(id, url, S.token || '');
+      window.NativeHttp.get(id, url);
     });
   }
-  const headers = {};                 // in een gewone browser (testen)
-  if (S.token) headers.Authorization = 'Bearer ' + S.token;
-  return fetch(url, { headers }).then(async r => ({ status: r.status, body: await r.text() }))
+  return fetch(url)                   // in een gewone browser (testen), zonder login.then(async r => ({ status: r.status, body: await r.text() }))
     .catch(e => ({ status: -2, body: e.message }));
 }
 
@@ -195,6 +201,9 @@ async function api(endpoint, params) {
     const r = await httpGet(url);
     if (r.status === -2) throw new Error('Netwerkfout naar api.openf1.org (' + endpoint + '): ' + r.body +
       (window.NativeHttp ? '' : ' (in een browser kan dit ook een 401 zonder CORS-headers zijn)'));
+    if (r.status === -3) {                           // native: inloggen bij OpenF1 mislukt
+      const err = new AuthError(r.body); err.login = true; err.detail = ''; throw err;
+    }
     if (r.status === 404) return [];                 // OpenF1: 404 = geen resultaten
     if (r.status === 429) { await sleep(2500 * (attempt + 1)); continue; }
     if (r.status === 401 || r.status === 403) {
@@ -211,12 +220,15 @@ async function api(endpoint, params) {
 
 function explainError(e) {
   if (!(e instanceof AuthError)) return e.message;
+  if (e.login) return e.message + ' Controleer bij Instellingen de gebruikersnaam (uit de aanmeldmail, niet je e-mailadres) en het wachtwoord, en of het abonnement actief is.';
+  const loggedIn = window.NativeHttp && window.NativeHttp.hasCredentials();
   const head = e.live
-    ? 'Er loopt een live F1-sessie. OpenF1 geeft dan geen gratis data, ook niet van oude sessies. Volgens openf1.org loopt "live" van 30 min voor tot 30 min na een sessie.'
+    ? 'Er loopt een live F1-sessie. OpenF1 geeft dan alleen data aan abonnees (ook van oude sessies). Volgens openf1.org loopt "live" van 30 min voor tot 30 min na een sessie.'
     : 'OpenF1 weigerde toegang (' + e.message + ').';
-  return head + ' De app probeert het elke minuut opnieuw en laadt vanzelf zodra de data weer vrij is. ' +
-    'Live data nu: OpenF1-abonnement (€9,90/maand volgens openf1.org); vul de sleutel in bij Instellingen (wordt als Bearer-token verstuurd: aanname, niet getest). ' +
-    (e.detail ? 'Melding van OpenF1: ' + e.detail : '');
+  const tail = loggedIn
+    ? ' Je bent wel ingelogd; controleer of je abonnement actief is (openf1.org/account).'
+    : ' Log in bij Instellingen met je OpenF1-account (abonnement €9,90/maand volgens openf1.org) voor live data, of wacht tot het venster voorbij is: de app probeert het elke minuut opnieuw.';
+  return head + tail + (e.detail ? ' Melding van OpenF1: ' + e.detail : '');
 }
 let authRetry = null;
 function retryLater(fn) { clearTimeout(authRetry); authRetry = setTimeout(fn, 60000); }
@@ -393,7 +405,7 @@ function renderAll() {
   if (!hasLaps && S.failed) {
     showInfo(null);
   } else if (!hasLaps) {
-    showInfo('Nog geen rondedata voor deze sessie. Bij een sessie die nog niet is begonnen is dat normaal. Tijdens een lopende sessie kan OpenF1 live-data achter een account zetten (niet geverifieerd); dan verschijnt hier een melding en kun je een token invullen bij Instellingen.');
+    showInfo('Nog geen rondedata voor deze sessie. Bij een sessie die nog niet is begonnen is dat normaal. Tijdens een lopende sessie geeft OpenF1 alleen data aan abonnees; log dan in bij Instellingen.');
   } else showInfo(null);
   renderSummary(a, b);
   renderLaps(a, b);
@@ -649,7 +661,7 @@ async function refresh() {
   } catch (e) {
     S.failed = true;
     showErr(explainError(e));
-    if (e instanceof AuthError) retryLater(refresh);
+    if (e instanceof AuthError && !e.login) retryLater(refresh);
     renderAll();
   } finally {
     S.loading = false; $('btnRefresh').disabled = false; schedule();
@@ -692,7 +704,7 @@ async function selectSession(key, preset) {
     fillDriverSelects();
   } catch (e) {
     S.failed = true; showErr(explainError(e));
-    if (e instanceof AuthError) retryLater(() => selectSession(key, preset));
+    if (e instanceof AuthError && !e.login) retryLater(() => selectSession(key, preset));
     return;
   }
   await refresh();
@@ -715,7 +727,7 @@ async function loadYear(year, wantKey, preset) {
     S.sessions = list.sort((x, y) => Date.parse(y.date_start) - Date.parse(x.date_start));
   } catch (e) {
     S.failed = true; showErr(explainError(e));
-    if (e instanceof AuthError) retryLater(() => loadYear(year, wantKey, preset));
+    if (e instanceof AuthError && !e.login) retryLater(() => loadYear(year, wantKey, preset));
     return;
   }
   const sel = $('selSession'); sel.textContent = '';
@@ -729,10 +741,36 @@ async function loadYear(year, wantKey, preset) {
   await selectSession(chosen.session_key, preset);
 }
 
+function updateLoginState(msg) {
+  const el = $('loginState');
+  if (!window.NativeHttp) { el.textContent = 'Inloggen werkt alleen in de app (niet in een gewone browser).'; $('btnLogin').disabled = true; return; }
+  el.textContent = (msg ? msg + ' ' : '') + (window.NativeHttp.hasCredentials() ? 'Status: ingelogd (gegevens opgeslagen).' : 'Status: niet ingelogd.');
+}
+
+async function doLogin() {
+  if (!window.NativeHttp) return;
+  const user = $('inUser').value, pass = $('inPass').value;
+  if (!user.trim() || !pass) { updateLoginState('Vul gebruikersnaam en wachtwoord in.'); return; }
+  $('btnLogin').disabled = true; updateLoginState('Bezig met inloggen…');
+  const r = await new Promise(resolve => {
+    const id = 'r' + (++reqSeq); pending.set(id, resolve);
+    window.NativeHttp.saveCredentialsAndLogin(id, user, pass);
+  });
+  $('btnLogin').disabled = false; $('inPass').value = '';
+  if (r.status === 200) {
+    $('inUser').value = '';
+    updateLoginState('Inloggen gelukt.');
+    showErr(null); clearTimeout(authRetry);
+    await loadYear(S.year || new Date().getFullYear(), S.session ? S.session.session_key : null, null);
+  } else {
+    updateLoginState(r.status === -3 ? r.body : 'Netwerkfout bij inloggen: ' + r.body);
+  }
+}
+
 function bindUI() {
   const y = new Date().getFullYear(), sy = $('selYear');
   for (let v = y; v >= 2023; v--) sy.appendChild(new Option(String(v), v));
-  $('inFuel').value = S.fuel; $('inToken').value = S.token;
+  $('inFuel').value = S.fuel; updateLoginState();
   sy.addEventListener('change', () => loadYear(Number(sy.value)));
   $('selSession').addEventListener('change', e => selectSession(Number(e.target.value)));
   $('selA').addEventListener('change', e => { S.A = Number(e.target.value); store.set('accA', S.byNum[S.A].name_acronym); refresh(); });
@@ -741,9 +779,14 @@ function bindUI() {
   $('btnSave').addEventListener('click', () => {
     const f = Number($('inFuel').value);
     S.fuel = isFinite(f) && f >= 0 && f <= 0.2 ? f : 0.035;
-    S.token = $('inToken').value.trim();
-    store.set('fuel', S.fuel); store.set('token', S.token);
+    store.set('fuel', S.fuel);
     $('inFuel').value = S.fuel; refresh();
+  });
+  $('btnLogin').addEventListener('click', doLogin);
+  $('btnLogout').addEventListener('click', () => {
+    if (window.NativeHttp) window.NativeHttp.clearCredentials();
+    $('inUser').value = ''; $('inPass').value = '';
+    updateLoginState('Uitgelogd; opgeslagen gegevens zijn verwijderd.');
   });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { schedule(); const st = stateOfSession(); if (st.live) refresh(); } });
