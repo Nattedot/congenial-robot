@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kaart coldcase Antoinette Bont</title>
+    <meta name="description" content="Onafhankelijke kaart met de openbare feiten van de coldcase Antoinette Bont (Groningen, 1995). Geen opsporingstool." />
+    <meta name="robots" content="index,follow" />
+  </head>
+  <body>
+    <a class="skip" href="#map">Naar de kaart</a>
+    <header class="disclaimer" role="note">
+      <p>
+        <strong>Onafhankelijk project</strong> – niet van politie of OM en geen opsporingstool. Deze kaart toont uitsluitend openbaar gepubliceerde feiten, ter overzicht en context.
+        <strong>Wie iets vindt of weet, raakt niets aan en belt de politie</strong> (0800-6070 of 112 bij spoed).
+      </p>
+    </header>
+    <div class="layout">
+      <aside class="panel" aria-label="Instellingen en informatie">
+        <h1>Coldcase Antoinette Bont <span class="sub">Groningen, 1995</span></h1>
+        <p class="respect">
+          Antoinette Bont (24) is in 1995 om het leven gebracht. Haar zaak is nog niet opgelost. Deze pagina is bedoeld om de openbare feiten overzichtelijk te maken, met respect voor het slachtoffer en haar nabestaanden.
+        </p>
+
+        <a class="cta" href="https://www.politie.nl/bont" target="_blank" rel="noopener noreferrer">Heb je informatie?</a>
+
+        <section aria-labelledby="h-legend">
+          <h2 id="h-legend">Legenda</h2>
+          <ul class="legend" id="legend"></ul>
+        </section>
+
+        <section aria-labelledby="h-timeline">
+          <h2 id="h-timeline">Tijdlijn 26 juli – 3 augustus 1995</h2>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+
+        <section aria-labelledby="h-dist">
+          <h2 id="h-dist">Afstanden tussen de punten</h2>
+          <div class="table-wrap">
+            <table id="distances">
+              <thead><tr><th scope="col">Van → naar</th><th scope="col">Hemelsbreed</th><th scope="col">Rijroute</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="note" id="route-note"></p>
+        </section>
+
+        <section aria-labelledby="h-layers">
+          <h2 id="h-layers">Lagen</h2>
+          <fieldset>
+            <legend>Cirkels rond elk punt (hemelsbreed)</legend>
+            <div id="circle-controls" class="chips"></div>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="toggle-routes" checked /> Rijroutes tonen</label>
+          <label class="check"><input type="checkbox" id="toggle-related" /> Overige onopgeloste zaken regio, jaren ’90</label>
+          <label class="check"><input type="checkbox" id="toggle-pdok-water" /> PDOK Top10NL waterlopen</label>
+          <label class="check"><input type="checkbox" id="toggle-pdok-roads" /> PDOK Top10NL wegen</label>
+        </section>
+
+        <section aria-labelledby="h-about" class="about">
+          <h2 id="h-about">Over deze kaart</h2>
+          <ul>
+            <li>Posities zijn <strong>ongeveer</strong>: exacte vindplekken zijn niet openbaar of niet bevestigd. De stippellijn om een punt toont de onzekerheid.</li>
+            <li>Rijroutes en afstanden zijn indicatief (huidig wegennet, niet dat van 1995).</li>
+            <li>Overige zaken staan er alleen met plaats, jaar en bron. Er is <strong>geen bewezen verband</strong> met de zaak Bont.</li>
+            <li>De tool doet geen uitspraken over daders, motieven of andere locaties.</li>
+          </ul>
+          <p class="note">Code: MIT-licentie. Kaartdata © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-bijdragers</a>, PDOK, routes via OSRM.</p>
+        </section>
+      </aside>
+      <main id="map" tabindex="-1" aria-label="Kaart"></main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

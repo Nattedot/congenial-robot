@@ -1,0 +1,70 @@
+{
+  "$comment": "Alleen openbaar gedocumenteerde feiten. Coordinaten zijn ongeveer (positie_zekerheid + radius_m geven de marge). Geen namen van personen.",
+  "locations": [
+    {
+      "id": "last-seen",
+      "order": 1,
+      "title": "Laatst gezien: prostitutiezone, Praediniussingel, Groningen",
+      "description": "Het slachtoffer werd voor het laatst gezien in de prostitutiezone in Groningen, in de nacht van 26 op 27 juli 1995. Een tijdstip is in de gelezen bronnen niet vermeld.",
+      "date": "1995-07-27",
+      "dateLabel": "Nacht van 26 op 27 juli 1995 (tijdstip niet vermeld)",
+      "status": "bevestigd",
+      "reliability": "midden",
+      "reliabilityNote": "Politie en Opsporing Verzocht bevestigen 'prostitutiezone in Groningen'. De Praediniussingel als straat wordt genoemd in het Opsporing Verzocht-dossier en door moordplekken.nl, niet in het politiebericht zelf.",
+      "lat": 53.2137,
+      "lon": 6.5603,
+      "approximate": true,
+      "radiusM": 300,
+      "coordinateSource": "OpenStreetMap Nominatim, straatmidden Praediniussingel (way 6397101)",
+      "coordinateSourceUrl": "https://nominatim.openstreetmap.org/ui/details.html?osmtype=W&osmid=6397101",
+      "sources": [
+        { "name": "Opsporing Verzocht – dossier Antoinette Bont", "url": "https://opsporingverzocht.avrotros.nl/bont" },
+        { "name": "Politie.nl – persbericht 30 november 2026", "url": "https://www.politie.nl/nieuws/2026/november/30/groot-opsporingsoffensief-om-coldcase-antoinette-bont-op-te-lossen.html" },
+        { "name": "VRT NWS – 30 november 2026", "url": "https://www.vrt.be/vrtnws/nl/2026/11/30/nederland-politie-antoinette-bont-groningen-moord/" }
+      ]
+    },
+    {
+      "id": "torso",
+      "order": 2,
+      "title": "Romp gevonden: Winschoterdiep bij Zuidbroek",
+      "description": "Op 31 juli 1995 werd de romp van het slachtoffer gevonden in het Winschoterdiep ter hoogte van Zuidbroek. De exacte vindplek (brug of straat) is niet gepubliceerd.",
+      "date": "1995-07-31",
+      "dateLabel": "Maandag 31 juli 1995",
+      "status": "bevestigd",
+      "reliability": "hoog",
+      "reliabilityNote": "Datum en plaats worden door politie.nl, Opsporing Verzocht, NL Times en andere media gelijkluidend gemeld. De exacte plek op het water is onbekend; het punt staat bij Zuidbroek.",
+      "lat": 53.1621,
+      "lon": 6.8606,
+      "approximate": true,
+      "radiusM": 1500,
+      "coordinateSource": "OpenStreetMap Nominatim, Winschoterdiep bij Zuidbroek (Tusschenloegen); ruwe plaatsaanduiding",
+      "coordinateSourceUrl": "https://nominatim.openstreetmap.org/search?q=Winschoterdiep,Zuidbroek&format=json",
+      "sources": [
+        { "name": "Politie.nl – persbericht 30 november 2026", "url": "https://www.politie.nl/nieuws/2026/november/30/groot-opsporingsoffensief-om-coldcase-antoinette-bont-op-te-lossen.html" },
+        { "name": "Opsporing Verzocht – dossier Antoinette Bont", "url": "https://opsporingverzocht.avrotros.nl/bont" },
+        { "name": "NL Times – 30 november 2026", "url": "https://nltimes.nl/2026/11/30/public-asked-help-solve-cold-case-murder-groningen-sex-worker" }
+      ]
+    },
+    {
+      "id": "limbs",
+      "order": 3,
+      "title": "Ledematen gevonden: Peizerdiep bij Roderwolde",
+      "description": "Op 3 augustus 1995 werden bij een fietsbrug over het Peizerdiep bij Roderwolde de ledematen gevonden in een sporttas. Volgens Opsporing Verzocht werd het grootste deel van dit type tassen eind 1994 als kerstpakket uitgedeeld aan medewerkers van het toenmalige energiebedrijf EDON.",
+      "date": "1995-08-03",
+      "dateLabel": "Donderdag 3 augustus 1995",
+      "status": "bevestigd",
+      "reliability": "midden",
+      "reliabilityNote": "Plaats (Peizerdiep bij Roderwolde) wordt door politie.nl en anderen gemeld. De datum 3 augustus staat in het Opsporing Verzocht-dossier en bij moordplekken.nl; het politiebericht zegt 'enkele dagen later'. De exacte brug is niet gepubliceerd; het punt is het dorp Roderwolde.",
+      "lat": 53.1677,
+      "lon": 6.4686,
+      "approximate": true,
+      "radiusM": 2000,
+      "coordinateSource": "OpenStreetMap Nominatim, dorpscentrum Roderwolde (de exacte brug is niet openbaar vastgesteld)",
+      "coordinateSourceUrl": "https://nominatim.openstreetmap.org/search?q=Roderwolde&format=json",
+      "sources": [
+        { "name": "Opsporing Verzocht – dossier Antoinette Bont", "url": "https://opsporingverzocht.avrotros.nl/bont" },
+        { "name": "Politie.nl – persbericht 30 november 2026", "url": "https://www.politie.nl/nieuws/2026/november/30/groot-opsporingsoffensief-om-coldcase-antoinette-bont-op-te-lossen.html" }
+      ]
+    }
+  ]
+}

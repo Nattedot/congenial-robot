@@ -1,0 +1,25 @@
+{
+  "name": "bont-coldcase-kaart",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Onafhankelijke kaartvisualisatie van de openbare feiten van de coldcase Antoinette Bont (Groningen, 1995). Geen opsporingstool.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/validate-data.mjs",
+    "routes": "node scripts/compute-routes.mjs"
+  },
+  "devDependencies": {
+    "@types/leaflet": "1.9.21",
+    "@types/node": "^22.20.7",
+    "typescript": "5.9.3",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}
