@@ -1,0 +1,56 @@
+{
+  "$comment": "Alleen plaats, jaar en bron. Geen namen, geen details over personen. Plaatsmarkering = dorps-/stadscentrum, niet de plaats delict. Status 'onopgelost' volgt de genoemde bron; zie statusNote.",
+  "disclaimer": "Geen bewezen verband",
+  "cases": [
+    {
+      "id": "ureterp-1992",
+      "place": "Ureterp",
+      "year": 1992,
+      "lat": 53.0957,
+      "lon": 6.1683,
+      "sourceName": "Politie – coldcasekalender 2017 (overzicht edities)",
+      "sourceUrl": "https://www.politie.nl/informatie/cold-case-kalender-edities.html",
+      "statusNote": "Vermeld als onopgelost in de politie-coldcasekalender 2017; status niet opnieuw gecontroleerd."
+    },
+    {
+      "id": "koekange-1992",
+      "place": "Koekange",
+      "year": 1992,
+      "lat": 52.7018,
+      "lon": 6.3180,
+      "sourceName": "NOS (2018) en politie-coldcasekalender 2018",
+      "sourceUrl": "https://nos.nl/artikel/2258985-geen-sporen-van-willeke-dost-bij-woonboerderij-koekange",
+      "statusNote": "Volgens NOS (2018) blijft het onderzoek open; status niet opnieuw gecontroleerd."
+    },
+    {
+      "id": "leeuwarden-1993",
+      "place": "Leeuwarden",
+      "year": 1993,
+      "lat": 53.2006,
+      "lon": 5.7919,
+      "sourceName": "Politie – coldcasekalender 2018 (overzicht edities)",
+      "sourceUrl": "https://www.politie.nl/informatie/cold-case-kalender-edities.html",
+      "statusNote": "Vermeld als onopgelost in de politie-coldcasekalender 2018; status niet opnieuw gecontroleerd."
+    },
+    {
+      "id": "groningen-1994",
+      "place": "Groningen",
+      "year": 1994,
+      "lat": 53.2191,
+      "lon": 6.5680,
+      "sourceName": "Politie – coldcasekalender 2017 (overzicht edities)",
+      "sourceUrl": "https://www.politie.nl/informatie/cold-case-kalender-edities.html",
+      "statusNote": "Vermeld als onopgeloste vermissing in de politie-coldcasekalender 2017; status niet opnieuw gecontroleerd."
+    },
+    {
+      "id": "groningen-1998",
+      "place": "Groningen",
+      "year": 1998,
+      "lat": 53.2191,
+      "lon": 6.5680,
+      "sourceName": "Politie – coldcasekalender 2017 (overzicht edities)",
+      "sourceUrl": "https://www.politie.nl/informatie/cold-case-kalender-edities.html",
+      "statusNote": "Vermeld als onopgelost in de politie-coldcasekalender 2017; status niet opnieuw gecontroleerd."
+    }
+  ]
+}
