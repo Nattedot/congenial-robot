@@ -56,3 +56,8 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; p
   body { display: block; height: auto; } html, body { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.historic-intro { font-size: 14px; margin: 0 0 10px; }
+#historic-map { height: 320px; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; z-index: 0; }
+.places { display: grid; gap: 6px; margin-bottom: 10px; }
+.place { font: inherit; font-size: 13px; text-align: left; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); cursor: pointer; }
+.place[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
