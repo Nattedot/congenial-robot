@@ -4,6 +4,7 @@ import "./style.css";
 
 import type { CaseConfig, KnownLocation } from "./types";
 import { byId, el, safeLink } from "./dom";
+import { startHistoric } from "./historic";
 import { formatKm, formatMinutes, haversineM } from "./geo";
 
 /** Bouwt de volledige kaartpagina voor één zaak. */
@@ -170,6 +171,8 @@ export function startCase(config: CaseConfig): void {
     }
     timeline.append(li);
   }
+
+  startHistoric(locations, config.historic.year, config.historic.firstId);
 
   // ---------- Laag-schakelaars ----------
   const bind = (id: string, layer: L.Layer): void => {

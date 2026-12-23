@@ -12,6 +12,7 @@ startCase({
     { label: "Nacht van 15 op 16 augustus", locationIds: ["destination"] },
     { label: "Maandag 16 augustus", locationIds: ["found"] }
   ],
+  historic: { year: 1982, firstId: "found" },
   circlesKm: [0.5, 1, 2, 5],
   focusZoom: 15,
   confirmedText: "overeenkomstig gemeld door meerdere regionale media; positie ongeveer.",

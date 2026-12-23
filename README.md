@@ -55,7 +55,7 @@ Doel: overzicht en context voor geïnteresseerden.
 | --- | --- | --- |
 | Praediniussingel | straatmidden (OSM), straal 300 m | De straat staat in het Opsporing Verzocht-dossier; het politiebericht noemt alleen "prostitutiezone". Het tijdstip (vroege ochtend) is in de geraadpleegde bronnen **niet** vermeld; alleen "nacht van 26 op 27 juli". |
 | Winschoterdiep | ruwe positie bij Zuidbroek, straal 1,5 km | Exacte vindplek niet gepubliceerd. |
-| Peizerdiep | dorpscentrum Roderwolde, straal 2 km | Alleen "bij een fietsbrug over het Peizerdiep" is gepubliceerd; de brug is niet vastgesteld. |
+| Peizerdiep | deel van het water het dichtst bij Roderwolde, straal 2 km | Alleen "bij een fietsbrug over het Peizerdiep" is gepubliceerd; de brug is niet vastgesteld. |
 
 Alle coördinaten zijn **ongeveer** en gemarkeerd als `approximate: true` met `radiusM`. Pas ze aan in `data/locations.json` als een officiële bron preciezer is.
 
@@ -109,6 +109,7 @@ src/                       Vite + vanilla TypeScript (strict), Leaflet
 
 ## Techniek en bronnen
 
+- Kaart "De omgeving in 1995/1982": historische topografische kaarten van Topotijdreis, bron: Kadaster. Volgens de licentietekst bij de dienst vrij te gebruiken met bronvermelding. De tegels staan in het Rijksdriehoeksstelsel; `src/historic.ts` rekent om.
 - Vite 8, TypeScript (strict), Leaflet 1.9, OpenStreetMap-tiles (let op het [tile usage policy](https://operations.osmfoundation.org/policies/tiles/): niet geschikt voor zwaar verkeer; gebruik dan een eigen tileprovider).
 - PDOK Top10NL WMS (Kadaster), routes via de publieke OSRM-servers (rijden: project-osrm.org, lopen: routing.openstreetmap.de) (alleen bij het genereren, niet in de browser).
 - Geen backend, geen tracking, geen API-keys.

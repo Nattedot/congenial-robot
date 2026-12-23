@@ -54,13 +54,13 @@
       "dateLabel": "Donderdag 3 augustus 1995",
       "status": "bevestigd",
       "reliability": "midden",
-      "reliabilityNote": "Plaats (Peizerdiep bij Roderwolde) wordt door politie.nl en anderen gemeld. De datum 3 augustus staat in het Opsporing Verzocht-dossier en bij moordplekken.nl; het politiebericht zegt 'enkele dagen later'. De exacte brug is niet gepubliceerd; het punt is het dorp Roderwolde.",
-      "lat": 53.1677,
-      "lon": 6.4686,
+      "reliabilityNote": "Plaats (Peizerdiep bij Roderwolde) wordt door politie.nl en anderen gemeld. De datum 3 augustus staat in het Opsporing Verzocht-dossier en bij moordplekken.nl; het politiebericht zegt 'enkele dagen later'. De exacte brug is niet gepubliceerd; het punt is het deel van het Peizerdiep dat het dichtst bij het dorp Roderwolde ligt.",
+      "lat": 53.1635,
+      "lon": 6.4849,
       "approximate": true,
       "radiusM": 2000,
-      "coordinateSource": "OpenStreetMap Nominatim, dorpscentrum Roderwolde (de exacte brug is niet openbaar vastgesteld)",
-      "coordinateSourceUrl": "https://nominatim.openstreetmap.org/search?q=Roderwolde&format=json",
+      "coordinateSource": "OpenStreetMap, Peizerdiep ter hoogte van Roderwolde (exacte brug niet gepubliceerd)",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/way/107681003",
       "sources": [
         { "name": "Opsporing Verzocht – dossier Antoinette Bont", "url": "https://opsporingverzocht.avrotros.nl/bont" },
         { "name": "Politie.nl – persbericht 30 november 2026", "url": "https://www.politie.nl/nieuws/2026/november/30/groot-opsporingsoffensief-om-coldcase-antoinette-bont-op-te-lossen.html" }

@@ -20,6 +20,7 @@ startCase({
   related: relatedFile.cases as RelatedCase[],
   routes: routesFile as RoutesFile,
   timeline,
+  historic: { year: 1995, firstId: "torso" },
   circlesKm: [5, 10, 20, 30],
   focusZoom: 12,
   confirmedText: "openbaar gemeld door politie, OM of grote media; positie ongeveer.",

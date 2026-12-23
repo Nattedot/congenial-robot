@@ -62,6 +62,8 @@ export interface CaseConfig {
   related: RelatedCase[];
   routes: RoutesFile;
   timeline: TimelineEntry[];
+  /** Jaar van de historische kaart, en het punt dat als eerste in beeld komt. */
+  historic: { year: number; firstId: string };
   circlesKm: number[];
   /** Zoomniveau bij klikken op een tijdlijnpunt. */
   focusZoom: number;
