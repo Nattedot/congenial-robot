@@ -1,0 +1,68 @@
+{
+  "$comment": "Alleen openbaar gedocumenteerde feiten. Coordinaten zijn ongeveer (radiusM geeft de marge). Geen straat of adres van de ouderlijke woning, geen namen van andere personen, geen niet-bevestigde waarnemingen.",
+  "locations": [
+    {
+      "id": "departure",
+      "order": 1,
+      "title": "Vertrek: Boeierstraat, wijk Wheermolen",
+      "description": "Het slachtoffer was op een familieverjaardag in de Boeierstraat en vertrok alleen naar huis. Het was een bekende route van ongeveer tien minuten.",
+      "date": "1982-08-15",
+      "dateLabel": "Zondag 15 augustus 1982 (tijdstip niet vermeld)",
+      "status": "bevestigd",
+      "reliability": "midden",
+      "reliabilityNote": "Meerdere regionale media noemen dezelfde straat en datum. Er is geen politie.nl-pagina over deze zaak gevonden.",
+      "lat": 52.5107,
+      "lon": 4.9684,
+      "approximate": true,
+      "radiusM": 150,
+      "coordinateSource": "OpenStreetMap Nominatim, midden van de Boeierstraat",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/way/6590501",
+      "sources": [
+        { "name": "RTV Purmerend – 16 november 2021", "url": "https://rtvpurmerend.nl/nieuws/artikel/serieuze-tip-coldcasezaak-petertje-oort-leidt-niet-tot-doorbraak" },
+        { "name": "Groot-Waterland – 16 augustus 2022", "url": "https://groot-waterland.nl/2022/08/16/petertje-oort-veertig-jaar-geleden-vermoord-er-moeten-mensen-zijn-die-meer-weten-audio/" }
+      ]
+    },
+    {
+      "id": "destination",
+      "order": 2,
+      "title": "Bestemming: wijk Overwhere",
+      "description": "Het slachtoffer was op weg naar huis in de wijk Overwhere, maar kwam daar niet aan. De familie begon te zoeken en deed rond 02.00 uur 's nachts aangifte van vermissing.",
+      "date": "1982-08-16",
+      "dateLabel": "Vermissing gemeld rond 02.00 uur, nacht van 15 op 16 augustus 1982",
+      "status": "bevestigd",
+      "reliability": "midden",
+      "reliabilityNote": "De wijk wordt door meerdere regionale media genoemd. Het punt is het midden van de wijk; de straat van de ouderlijke woning is bewust weggelaten vanwege de privacy.",
+      "lat": 52.518,
+      "lon": 4.9643,
+      "approximate": true,
+      "radiusM": 800,
+      "coordinateSource": "OpenStreetMap Nominatim, midden van de wijk Overwhere",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/relation/21108800",
+      "sources": [
+        { "name": "RTV Purmerend – 16 november 2021", "url": "https://rtvpurmerend.nl/nieuws/artikel/serieuze-tip-coldcasezaak-petertje-oort-leidt-niet-tot-doorbraak" },
+        { "name": "Groot-Waterland – 15 december 2026", "url": "https://groot-waterland.nl/2026/12/15/de-onopgeloste-dood-van-petertje-oort-10-in-purmerend/" }
+      ]
+    },
+    {
+      "id": "found",
+      "order": 3,
+      "title": "Gevonden: Purmerringvaart nabij de Kwadijkerbrug",
+      "description": "De bestuurder van een motorjacht vond het slachtoffer in de Purmerringvaart, nabij de Kwadijkerbrug.",
+      "date": "1982-08-16",
+      "dateLabel": "Maandag 16 augustus 1982, rond 15.00 uur",
+      "status": "bevestigd",
+      "reliability": "midden",
+      "reliabilityNote": "Meerdere regionale media noemen dezelfde plek en dag. De afstand tot de brug is niet vermeld; het punt staat op de brug zelf.",
+      "lat": 52.522,
+      "lon": 4.9961,
+      "approximate": true,
+      "radiusM": 300,
+      "coordinateSource": "OpenStreetMap Nominatim, Kwadijkerbrug over de Purmerringvaart",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/way/75658763",
+      "sources": [
+        { "name": "RTV Purmerend – 16 november 2021", "url": "https://rtvpurmerend.nl/nieuws/artikel/serieuze-tip-coldcasezaak-petertje-oort-leidt-niet-tot-doorbraak" },
+        { "name": "Groot-Waterland – 15 december 2026", "url": "https://groot-waterland.nl/2026/12/15/de-onopgeloste-dood-van-petertje-oort-10-in-purmerend/" }
+      ]
+    }
+  ]
+}

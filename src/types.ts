@@ -50,3 +50,22 @@ export interface RoutesFile {
   note: string;
   routes: RouteData[];
 }
+
+export interface TimelineEntry {
+  label: string;
+  note?: string;
+  locationIds: string[];
+}
+
+export interface CaseConfig {
+  locations: KnownLocation[];
+  related: RelatedCase[];
+  routes: RoutesFile;
+  timeline: TimelineEntry[];
+  circlesKm: number[];
+  /** Zoomniveau bij klikken op een tijdlijnpunt. */
+  focusZoom: number;
+  confirmedText: string;
+  unconfirmedText: string;
+  routeText: string;
+}

@@ -1,11 +1,11 @@
 :root {
   --bg: #ffffff; --fg: #1d2126; --muted: #59616b; --panel: #f6f7f9; --line: #d5d9de;
-  --accent: #1b6ca8; --confirmed: #b3261e; --unconfirmed: #5a5f66; --warn-bg: #fff4d6; --warn-fg: #4a3500;
+  --accent: #1b6ca8; --on-accent: #ffffff; --confirmed: #b3261e; --unconfirmed: #5a5f66; --warn-bg: #fff4d6; --warn-fg: #4a3500;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #14171a; --fg: #e8eaed; --muted: #a2a9b1; --panel: #1c2024; --line: #343a40;
-    --accent: #6cb4ea; --warn-bg: #3a3000; --warn-fg: #ffe9a8;
+    --accent: #6cb4ea; --on-accent: #10202c; --warn-bg: #3a3000; --warn-fg: #ffe9a8;
   }
 }
 * { box-sizing: border-box; }
@@ -20,7 +20,7 @@ body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; 
 h1 { font-size: 20px; margin: 0 0 8px; line-height: 1.25; } h1 .sub { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
 h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 22px 0 8px; }
 .respect { color: var(--muted); font-size: 14px; }
-.cta { display: block; text-align: center; background: var(--accent); color: #fff; padding: 12px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; margin: 12px 0; }
+.cta { display: block; text-align: center; background: var(--accent); color: var(--on-accent); padding: 12px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; margin: 12px 0; }
 .cta:hover, .cta:focus-visible { filter: brightness(1.1); outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; }
 a { color: var(--accent); }
 .legend, .timeline, .about ul { list-style: none; margin: 0; padding: 0; }
@@ -32,7 +32,8 @@ a { color: var(--accent); }
 .sw-route { border-radius: 2px; height: 4px; margin-top: 9px; background: #1b6ca8; }
 .timeline li { padding: 6px 0 6px 14px; border-left: 3px solid var(--line); margin-left: 4px; font-size: 14px; }
 .timeline li.has-event { border-left-color: var(--confirmed); }
-.timeline .day { display: block; font-weight: 600; text-transform: capitalize; }
+.timeline .day { display: block; font-weight: 600; }
+.timeline .day::first-letter { text-transform: uppercase; }
 .ev-note { display: block; color: var(--muted); font-size: 13px; }
 button.link { background: none; border: 0; padding: 0; color: var(--accent); text-align: left; font: inherit; cursor: pointer; text-decoration: underline; }
 .table-wrap { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 13px; }

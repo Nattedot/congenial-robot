@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kaart coldcase Petertje Oort</title>
+    <meta name="description" content="Onafhankelijke kaart met de openbare feiten van de coldcase Petertje Oort (Purmerend, 1982). Geen opsporingstool." />
+    <meta name="robots" content="index,follow" />
+  </head>
+  <body>
+    <a class="skip" href="#map">Naar de kaart</a>
+    <header class="disclaimer" role="note">
+      <p>
+        <strong>Onafhankelijk project</strong> – niet van politie of OM en geen opsporingstool. Deze kaart toont uitsluitend openbaar gepubliceerde feiten, ter overzicht en context.
+        <strong>Wie iets vindt of weet, raakt niets aan en belt de politie</strong> (0800-6070 of 112 bij spoed).
+      </p>
+    </header>
+    <div class="layout">
+      <aside class="panel" aria-label="Instellingen en informatie">
+        <h1>Coldcase Petertje Oort <span class="sub">Purmerend, 1982</span></h1>
+        <p class="respect">
+          Petertje Oort (10) kwam in augustus 1982 om het leven door een misdrijf. De zaak is nog niet opgelost. Volgens regionale media is de zaak verjaard, maar de politie riep in 2022 mensen die meer weten nog op zich te melden. Deze pagina zet de openbare feiten op een rij, met respect voor het slachtoffer en zijn nabestaanden.
+        </p>
+
+        <a class="cta" href="https://www.politie.nl/informatie/ik-heb-een-tip-over-een-cold-case.html" target="_blank" rel="noopener noreferrer">Heb je informatie?</a>
+        <p class="note">Coldcaseteam: 0900-8844. Anoniem: Meld Misdaad Anoniem, 0800-7000.</p>
+
+        <section aria-labelledby="h-legend">
+          <h2 id="h-legend">Legenda</h2>
+          <ul class="legend" id="legend"></ul>
+        </section>
+
+        <section aria-labelledby="h-timeline">
+          <h2 id="h-timeline">Tijdlijn 15 – 16 augustus 1982</h2>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+
+        <section aria-labelledby="h-dist">
+          <h2 id="h-dist">Afstanden tussen de punten</h2>
+          <div class="table-wrap">
+            <table id="distances">
+              <thead><tr><th scope="col">Van → naar</th><th scope="col">Hemelsbreed</th><th scope="col">Wandelroute</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="note" id="route-note"></p>
+        </section>
+
+        <section aria-labelledby="h-layers">
+          <h2 id="h-layers">Lagen</h2>
+          <fieldset>
+            <legend>Cirkels rond elk punt (hemelsbreed)</legend>
+            <div id="circle-controls" class="chips"></div>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="toggle-routes" checked /> Wandelroutes tonen</label>
+          <label class="check"><input type="checkbox" id="toggle-pdok-water" /> PDOK Top10NL waterlopen</label>
+          <label class="check"><input type="checkbox" id="toggle-pdok-roads" /> PDOK Top10NL wegen</label>
+        </section>
+
+        <nav class="note" aria-label="Andere zaak">Andere zaak op deze site: <a href="../">Antoinette Bont, Groningen 1995</a></nav>
+
+        <section aria-labelledby="h-about" class="about">
+          <h2 id="h-about">Over deze kaart</h2>
+          <ul>
+            <li>Posities zijn <strong>ongeveer</strong>: exacte plekken zijn niet gepubliceerd. Van de ouderlijke woning tonen we alleen de wijk. De stippellijn om een punt toont de onzekerheid.</li>
+            <li>Wandelroutes en afstanden zijn indicatief: huidige paden, niet die van 1982. Welke route het slachtoffer liep, is niet bekend.</li>
+            <li>Er is geen politie.nl-pagina over deze zaak gevonden. De feiten komen uit regionale media.</li>
+            <li>De tool doet geen uitspraken over daders, motieven of andere locaties.</li>
+          </ul>
+          <p class="note">Code: MIT-licentie. Kaartdata © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-bijdragers</a>, PDOK, routes via OSRM (FOSSGIS).</p>
+        </section>
+      </aside>
+      <main id="map" tabindex="-1" aria-label="Kaart"></main>
+    </div>
+    <script type="module" src="/src/oort.ts"></script>
+  </body>
+</html>
